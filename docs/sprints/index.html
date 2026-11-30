@@ -77,15 +77,18 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1.5 bg-rameev-bg p-1.5 rounded-xl border border-rameev-border text-xs font-semibold">
+      <nav class="flex flex-wrap items-center gap-1.5 bg-rameev-bg p-1.5 rounded-xl border border-rameev-border text-xs font-semibold">
         <a href="sprint1.html" class="px-3 py-1.5 rounded-lg text-gray-700 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1.5">
           <i class="fa-solid fa-circle-check text-emerald-600"></i> Спринт 1
         </a>
         <a href="sprint2.html" class="px-3 py-1.5 rounded-lg text-gray-700 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1.5">
           <i class="fa-solid fa-circle-check text-emerald-600"></i> Спринт 2
         </a>
-        <a href="sprint3.html" class="px-3 py-1.5 rounded-lg bg-rameev-blue text-white shadow-sm hover:bg-rameev-dark transition-all flex items-center gap-1.5 font-bold">
-          <span class="w-2 h-2 rounded-full bg-rameev-lime animate-pulse"></span> Спринт 3
+        <a href="sprint3.html" class="px-3 py-1.5 rounded-lg text-gray-700 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-check text-emerald-600"></i> Спринт 3
+        </a>
+        <a href="sprint4.html" class="px-3 py-1.5 rounded-lg bg-rameev-blue text-white shadow-sm hover:bg-rameev-dark transition-all flex items-center gap-1.5 font-bold">
+          <span class="w-2 h-2 rounded-full bg-rameev-lime"></span> Спринт 4
         </a>
       </nav>
     </div>
@@ -119,11 +122,11 @@
           </p>
 
           <div class="flex flex-wrap gap-3 pt-2">
-            <a href="sprint3.html" class="px-5 py-3 rounded-xl bg-rameev-lime text-rameev-text font-extrabold text-sm hover:brightness-95 transition flex items-center gap-2 shadow-lg">
-              <i class="fa-solid fa-bolt"></i> Открыть активный Спринт 3
+            <a href="sprint4.html" class="px-5 py-3 rounded-xl bg-rameev-lime text-rameev-text font-extrabold text-sm hover:brightness-95 transition flex items-center gap-2 shadow-lg">
+              <i class="fa-solid fa-bolt"></i> Открыть активный Спринт 4
             </a>
             <a href="#sprints-list" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition flex items-center gap-2">
-              <i class="fa-solid fa-layer-group text-rameev-lime"></i> Все спринты (3)
+              <i class="fa-solid fa-layer-group text-rameev-lime"></i> Все спринты (4)
             </a>
           </div>
         </div>
@@ -135,16 +138,16 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-white">3</div>
+                <div class="text-2xl font-black font-mono text-white">4</div>
                 <div class="text-xs text-blue-100">Спринта</div>
               </div>
               <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-rameev-lime">4</div>
-                <div class="text-xs text-blue-100">Отдела</div>
+                <div class="text-2xl font-black font-mono text-rameev-lime">7</div>
+                <div class="text-xs text-blue-100">Шагов в текущем ДЗ</div>
               </div>
               <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-white">12</div>
-                <div class="text-xs text-blue-100">Участников</div>
+                <div class="text-2xl font-black font-mono text-white">45</div>
+                <div class="text-xs text-blue-100">Минут на созвон в неделю</div>
               </div>
               <div class="bg-black/20 rounded-xl p-3 border border-white/10">
                 <div class="text-2xl font-black font-mono text-emerald-300">HTML5</div>
@@ -168,7 +171,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
         <!-- SPRINT 1 -->
         <a href="sprint1.html" class="group bg-white rounded-2xl border border-rameev-border p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
@@ -234,16 +237,12 @@
           </div>
         </a>
 
-        <!-- SPRINT 3 (ACTIVE) -->
-        <a href="sprint3.html" class="group bg-white rounded-2xl border-2 border-rameev-blue p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 right-0 bg-rameev-lime text-rameev-text text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-bl-xl border-b border-l border-rameev-blue/20">
-            Активный спринт
-          </div>
-
+        <!-- SPRINT 3 -->
+        <a href="sprint3.html" class="group bg-white rounded-2xl border border-rameev-border p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-rameev-blue text-white text-xs font-extrabold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-rameev-lime animate-pulse"></span> В работе
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i> Архив
               </span>
               <span class="font-mono text-xs font-bold text-rameev-blue">Спринт 03 · 17.11.2026</span>
             </div>
@@ -253,7 +252,7 @@
                 Ветки Git и VS Code + Kilo Code
               </h4>
               <p class="text-sm text-gray-600 mt-2 leading-relaxed">
-                Чек-лист из 5 шагов, инспектор веток отделов (<code class="font-mono text-xs bg-rameev-bg px-1.5 py-0.5 rounded">team-*</code>), готовые промпты для ИИ-агентов и задачи по отделам.
+                Чек-лист из 5 шагов, первоначальный план веток отделов, промпты для ИИ-агентов и задачи по отделам. Актуальная схема работы — в Спринте 4.
               </p>
             </div>
 
@@ -270,6 +269,29 @@
           </div>
         </a>
 
+        <!-- SPRINT 4 (ACTIVE) -->
+        <a href="sprint4.html" class="group bg-white rounded-2xl border-2 border-rameev-blue p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-rameev-blue text-white text-xs font-extrabold">В работе</span>
+              <span class="font-mono text-xs font-bold text-rameev-blue">Спринт 04 · 24.11.2026</span>
+            </div>
+            <div>
+              <h4 class="text-xl font-black text-rameev-text group-hover:text-rameev-blue transition-colors">От VS Code до личной ветки</h4>
+              <p class="text-sm text-gray-600 mt-2 leading-relaxed">Настройка Kilo Code и Git, переход на личные ветки с фамилиями, практика коммитов и публикации материалов игры.</p>
+            </div>
+            <ul class="space-y-1.5 text-xs text-gray-600 pt-2 border-t border-rameev-border/60">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Домашнее задание: 7 шагов</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Готовые промпты для Kilo Code</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Решение проблем с Git и входом</li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-rameev-border/60 flex items-center justify-between text-sm font-extrabold text-rameev-blue">
+            <span>Перейти к Спринту 4</span>
+            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </a>
+
       </div>
     </section>
 
@@ -278,36 +300,27 @@
       <div class="bg-white/95 rounded-2xl p-5 sm:p-6 border border-rameev-border/70">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-rameev-blue">Структура репозитория</span>
-            <h3 class="text-xl font-black text-rameev-text mt-0.5">Ветки отделов студии</h3>
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-rameev-blue">Структура репозитория · с 24.11.2026</span>
+            <h3 class="text-xl font-black text-rameev-text mt-0.5">Общая ветка и личные ветки участников</h3>
           </div>
-          <a href="sprint3.html#branches" class="text-xs font-bold text-rameev-blue hover:underline flex items-center gap-1">
-            Открыть карту веток в Спринте 3 <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <a href="sprint4.html#homework" class="text-xs font-bold text-rameev-blue hover:underline flex items-center gap-1">
+            Открыть актуальное ДЗ <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl bg-rameev-bg border border-rameev-border">
-            <div class="font-mono text-xs font-bold text-rameev-blue">team-dev</div>
-            <div class="font-bold text-sm mt-1">Разработка и ядро</div>
-            <p class="text-xs text-gray-600 mt-1">Механики фермы, конвейеров, ИИ-багов и сохранения.</p>
+            <div class="font-mono text-xs font-bold text-rameev-blue">master</div>
+            <div class="font-bold text-sm mt-1">Общая ветка проекта</div>
+            <p class="text-xs text-gray-600 mt-1">Единая кодовая база Kernel Valley.</p>
           </div>
           <div class="p-4 rounded-xl bg-rameev-bg border border-rameev-border">
-            <div class="font-mono text-xs font-bold text-rameev-blue">team-gd</div>
-            <div class="font-bold text-sm mt-1">Геймдизайн и ИБ-лор</div>
-            <p class="text-xs text-gray-600 mt-1">Баланс, терминальные квизы и сценарии атак.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-rameev-bg border border-rameev-border">
-            <div class="font-mono text-xs font-bold text-rameev-blue">team-art</div>
-            <div class="font-bold text-sm mt-1">Пиксель-арт и UI</div>
-            <p class="text-xs text-gray-600 mt-1">Спрайты 2D Top-Down, тайлы и редактор дрона.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-rameev-bg border border-rameev-border">
-            <div class="font-mono text-xs font-bold text-rameev-blue">team-sound</div>
-            <div class="font-bold text-sm mt-1">Звук и QA</div>
-            <p class="text-xs text-gray-600 mt-1">Web Audio эффекты, эмбиент и баг-репорты.</p>
+            <div class="font-mono text-xs font-bold text-rameev-blue">ivanov (пример)</div>
+            <div class="font-bold text-sm mt-1">Личная ветка участника</div>
+            <p class="text-xs text-gray-600 mt-1">Фамилия латиницей, свои материалы, подробный коммит и push.</p>
           </div>
         </div>
+        <p class="text-sm text-gray-600 mt-4">Прежний план веток отделов сохранён в <a href="sprint3.html#branches" class="text-rameev-blue font-bold underline">архиве Спринта 3</a>. Сейчас работаем по индивидуальной схеме.</p>
       </div>
     </section>
 
@@ -320,10 +333,11 @@
         <span class="px-2 py-0.5 rounded bg-rameev-blue text-white font-black">ЦКР</span>
         <span>Инди-студия Колледжа им. Башира Рамеева · Kernel Valley</span>
       </div>
-      <div class="flex items-center gap-4 font-semibold">
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
         <a href="sprint1.html" class="hover:text-rameev-blue transition-colors">Спринт 1</a>
         <a href="sprint2.html" class="hover:text-rameev-blue transition-colors">Спринт 2</a>
         <a href="sprint3.html" class="hover:text-rameev-blue transition-colors">Спринт 3</a>
+        <a href="sprint4.html" class="hover:text-rameev-blue transition-colors">Спринт 4</a>
       </div>
     </div>
   </footer>

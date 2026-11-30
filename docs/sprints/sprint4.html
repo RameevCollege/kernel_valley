@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Спринт 04 · Kernel Valley: Урожай багов | Инди-студия Колледжа им. Б. Рамеева</title>
+  <style>
+    :root{--bg:#F4F5F7;--text:#222222;--blue:#2149A1;--sky:#7199F1;--lime:#EFFE74;--border:#D4DCED;--white:#FFFFFF;--dark:#142242}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:9rem}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif}
+    a{color:var(--blue);text-underline-offset:3px}
+    a:hover{text-decoration-thickness:2px}
+    button,input{font:inherit}
+    :focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+    .wrap{width:min(100% - 32px,1280px);margin-inline:auto}
+    header{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 4px 20px -2px #2149A112}
+    .top,.brand,.nav,.actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .top{justify-content:space-between;padding:12px 0}
+    .logo{display:grid;place-items:center;position:relative;overflow:hidden;width:44px;height:44px;border-radius:12px;background:var(--blue);color:white;font-weight:900;flex:none}
+    .logo:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--lime);right:-5px;bottom:-5px}
+    .brand-text{flex:1;min-width:0}
+    .eyebrow,.tag{font:700 12px/1.4 "JetBrains Mono",monospace;letter-spacing:.04em}
+    .eyebrow{color:var(--blue);text-transform:uppercase}
+    .brand strong{display:block;font-size:16px}
+    .nav{gap:4px}
+    .nav a,.nav span{padding:7px 11px;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none}
+    .nav a:hover{background:var(--bg)}
+    .nav [aria-current]{background:var(--blue);color:white}
+    .sections{border-top:1px solid var(--border);padding:7px 0;overflow-x:auto;display:flex;gap:4px;white-space:nowrap}
+    main{display:grid;gap:24px;padding-block:28px}
+    .panel,.hero{padding:clamp(20px,4vw,38px);border:1px solid var(--border);border-radius:24px;box-shadow:0 4px 20px -2px #2149A112;background:white;min-width:0}
+    .hero{background:linear-gradient(135deg,var(--blue),var(--dark));color:white;display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:28px}
+    h1,h2,h3,p{margin:0 0 12px}
+    h1{font-size:clamp(29px,4vw,48px);line-height:1.15;letter-spacing:-.035em}
+    h2{font-size:clamp(23px,3vw,32px);line-height:1.25;letter-spacing:-.02em}
+    h3{font-size:18px;line-height:1.35}
+    .hero h1 span{color:var(--lime)}
+    .tag{display:inline-block;padding:6px 10px;background:var(--lime);color:var(--text);border-radius:20px;margin-bottom:14px}
+    .hero aside{border:1px solid #FFFFFF55;background:#FFFFFF12;padding:20px;border-radius:18px}
+    .big{font:900 44px/1.1 "JetBrains Mono",monospace;color:var(--lime)}
+    .muted{color:#4b5563}
+    .hero .muted{color:#e0e9ff}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid var(--blue);border-radius:10px;background:var(--blue);color:white;text-decoration:none;font-weight:750;cursor:pointer}
+    .btn.secondary{background:white;color:var(--blue);border-color:var(--border)}
+    .hero .btn{background:var(--lime);color:var(--text);border-color:var(--lime)}
+    .hero :focus-visible{outline-color:var(--lime)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card,.notice{border:1px solid var(--border);border-radius:15px;padding:18px;background:var(--bg);min-width:0}
+    .notice{border-left:5px solid var(--blue);margin-top:16px;background:#F4F5F7}
+    .notice strong{color:var(--blue)}
+    .steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px;counter-reset:step}
+    .steps li{counter-increment:step;border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+    .steps input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--blue);cursor:pointer}
+    .steps label{display:block;font-weight:750;cursor:pointer}
+    .steps label:before{content:counter(step,decimal-leading-zero) " · ";color:var(--blue);font-family:monospace}
+    .steps p{margin:4px 0 0;font-size:14px;color:#4b5563}
+    .steps li:has(input:checked){background:#EFFE7426;border-color:var(--blue)}
+    progress{width:100%;height:12px;accent-color:var(--blue)}
+    .row{justify-content:space-between}
+    code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+    code{overflow-wrap:anywhere;background:var(--bg);padding:2px 4px;border-radius:4px}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--dark);color:white;border-radius:12px;padding:16px;font-size:13px;line-height:1.65;margin:10px 0}
+    pre code{background:transparent;padding:0}
+    .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .flow div{padding:15px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere}
+    .flow b{display:block;color:var(--blue);font-family:monospace}
+    details{padding:12px 0;border-bottom:1px solid var(--border)}
+    summary{cursor:pointer;font-weight:750;color:var(--blue)}
+    details p{margin:8px 0}
+    ul,ol{padding-left:22px}
+    li+li{margin-top:5px}
+    footer{border-top:1px solid var(--border);background:white;padding:22px 0;color:#4b5563;font-size:13px}
+    .status{min-height:1.6em;font-size:14px;color:var(--blue)}
+    @media(max-width:760px){.hero,.grid,.flow{grid-template-columns:1fr}.top{gap:5px}.brand strong{font-size:14px}header{position:static}html{scroll-padding-top:1rem}.wrap{width:min(100% - 24px,1280px)}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">ЦКР</span>
+          <div class="brand-text"><div class="eyebrow">Цифровой колледж им. Башира Рамеева · 24.11.2026</div><strong>Инди-студия: «Kernel Valley: Урожай багов»</strong></div>
+        </div>
+        <nav class="nav" aria-label="Спринты">
+          <a href="index.html">Хаб</a><a href="sprint1.html">1</a><a href="sprint2.html">2</a><a href="sprint3.html">3</a><span aria-current="page">Спринт 4</span>
+        </nav>
+      </div>
+      <nav class="nav sections" aria-label="Разделы занятия">
+        <a href="#results">Итоги</a><a href="#homework">ДЗ · 7 шагов</a><a href="#setup">Настройка</a><a href="#prompts">Промпты</a><a href="#workflow">Git-процесс</a><a href="#help">Помощь</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" id="hero">
+      <div>
+        <span class="tag">Спринт 04 · Практикум 24 ноября 2026</span>
+        <h1>От пустого VS Code <span>до своей ветки на GitHub</span></h1>
+        <p class="muted">Настраиваем Kilo Code, учимся поручать агенту работу с Git и собираем результаты каждого участника в общем репозитории Kernel Valley.</p>
+        <div class="actions"><a class="btn" href="#homework">Начать домашнее задание</a><a class="btn" href="https://github.com/RameevCollege/kernel_valley" target="_blank" rel="noopener noreferrer">Репозиторий GitHub ↗</a></div>
+      </div>
+      <aside>
+        <div class="big">45 мин</div>
+        <h3>Созвон в неделю</h3>
+        <p class="muted">Большую часть работы выполняем дома самостоятельно. На встрече разбираем препятствия и показываем результат.</p>
+        <div class="tag">Цель: личная ветка + push</div>
+      </aside>
+    </section>
+
+    <section class="panel" id="results">
+      <div class="eyebrow">Что было на встрече</div>
+      <h2>Итоги и новые договорённости</h2>
+      <div class="grid">
+        <article class="card"><h3>01 · Личные ветки</h3><p>Переходим от веток отделов к индивидуальной работе. Общая ветка — <code>master</code>, у каждого участника — своя ветка с фамилией латиницей, например <code>ivanov</code>. Старый план веток <code>team-*</code> больше не является заданием.</p></article>
+        <article class="card"><h3>02 · Рабочее окружение</h3><p>Разобрали установку расширения Kilo Code, вход в бесплатный аккаунт, выбор Auto-Free и проверку Git через агента. На встрече удалось показать успешное клонирование репозитория и открытие его в VS Code.</p></article>
+        <article class="card"><h3>03 · Практика на реальном проекте</h3><p>На примере <code>story_and_plot.txt</code> показали, как агент читает документацию, дополняет лор и NPC с квестом, а затем создаёт подробный коммит и отправляет изменения на GitHub. Изменения проверяли через Diff в Source Control.</p></article>
+        <article class="card"><h3>04 · Зачем Git, если есть агент?</h3><p>Git хранит историю работы команды и помогает понять, что изменилось, восстановить нужную версию и объединить результаты. Даже при работе с Godot агент может снимать рутину, а разработчик — контролировать код и механику.</p></article>
+      </div>
+      <div class="notice"><strong>Обновление к Спринту 3:</strong> личные ветки заменяют прежнее распределение по веткам отделов. Используем существующий репозиторий, новый создавать не нужно.</div>
+    </section>
+
+    <section class="panel" id="homework">
+      <div class="eyebrow">Обязательное домашнее задание</div>
+      <h2>Семь шагов до следующего созвона</h2>
+      <p class="muted">Отмечай только то, что действительно получилось. Отметки сохраняются в этом браузере, если доступно локальное хранилище.</p>
+      <div class="row"><strong id="progress-text" aria-live="polite">Выполнено 0 из 7</strong><button class="btn secondary" type="button" id="reset-checklist">Сбросить отметки</button></div>
+      <progress id="progress" max="7" value="0" aria-label="Прогресс домашнего задания"></progress>
+      <ol class="steps">
+        <li><input type="checkbox" id="hw1"><div><label for="hw1">Установить VS Code.</label><p>Скачать с официального сайта и запустить редактор.</p></div></li>
+        <li><input type="checkbox" id="hw2"><div><label for="hw2">Установить в VS Code плагин ИИ-агента Kilo Code.</label><p>Проверить, что панель расширения открывается.</p></div></li>
+        <li><input type="checkbox" id="hw3"><div><label for="hw3">Зарегистрировать и подключить бесплатный аккаунт Kilo Code.</label><p>Убедиться, что агент авторизован и отвечает на запрос.</p></div></li>
+        <li><input type="checkbox" id="hw4"><div><label for="hw4">С помощью Kilo Code установить Git и выкачать репозиторий с GitHub.</label><p>Открыть локальную папку Kernel Valley в VS Code. Если Git уже установлен, достаточно проверить его.</p></div></li>
+        <li><input type="checkbox" id="hw5"><div><label for="hw5">Создать ветку с названием «ваша_фамилия» на латинице.</label><p>Например, <code>ivanov</code>. Проверь, что работаешь именно в своей ветке.</p></div></li>
+        <li><input type="checkbox" id="hw6"><div><label for="hw6">Залить в свою ветку всё, что есть по игре на текущий момент.</label><p>Добавить свои исходники, графику, звук, сюжет, документацию и другие материалы проекта, которые уже готовы. Проверить изменения перед коммитом.</p></div></li>
+        <li><input type="checkbox" id="hw7"><div><label for="hw7">Сделать коммит с подробным описанием и запушить ветку.</label><p>Открыть свою ветку на GitHub и убедиться, что файлы и последний коммит видны.</p></div></li>
+      </ol>
+      <p id="checklist-status" class="status" role="status"></p>
+      <div class="notice"><strong>Напоминание от руководителя студии:</strong> «У нас всего 45 минут в неделю на созвон. Поэтому бОльшая часть работы — дома, самостоятельно. Пожалуйста, делайте ДЗ».</div>
+    </section>
+
+    <section class="panel" id="setup">
+      <div class="eyebrow">Инструкция с нуля</div>
+      <h2>Подготовка VS Code, Kilo Code и GitHub</h2>
+      <div class="grid">
+        <article class="card"><h3>1. Установи редактор и расширение</h3><ol><li>Скачай <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code</a> для своей ОС.</li><li>Открой Extensions (Расширения), найди Kilo Code или перейди на <a href="https://kilo.ai/" target="_blank" rel="noopener noreferrer">kilo.ai</a> и выбери расширение для VS Code.</li><li>Проверь издателя, установи расширение и открой его панель. Если значка нет — перезапусти редактор.</li></ol><p>На занятии выбрали расширение вместо отдельного Kilo Desktop, чтобы одновременно видеть файлы, изменения и чат агента.</p></article>
+        <article class="card"><h3>2. Войди в оба аккаунта</h3><ol><li>В Kilo Code открой профиль → Login / Sign in, заверши вход в браузере и вернись в редактор.</li><li>Выбери доступную бесплатную модель (на встрече использовали Auto-Free). Покупать подписку для ДЗ не требуется.</li><li>Войди в <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a> одним аккаунтом. Если нет доступа к репозиторию, отправь руководителю свой username и прими приглашение из почты или GitHub.</li></ol><p>Аккаунт GitHub даёт доступ к репозиторию, аккаунт Kilo Code — к агенту. GitHub Copilot для задания не обязателен.</p></article>
+        <article class="card"><h3>3. Подготовь рабочую папку</h3><p>Создай обычную папку в своём профиле пользователя, например <code>Documents/VibeCoding</code>. Открой её через File → Open Folder. Попроси агента клонировать репозиторий внутрь этой папки, а затем открой саму папку <code>kernel_valley</code>.</p><p>Не размещай проект в корне системного диска. Если уже клонировал туда, закрой редактор, перенеси всю папку вместе со скрытой <code>.git</code> и открой её заново. Workspace Trust подтверждай только для проверенного репозитория.</p></article>
+        <article class="card"><h3>4. Настрой разрешения агента</h3><p>В Settings → Auto-approve / Manage approvals можно управлять чтением файлов и выполнением команд. На своём обычном компьютере оставь подтверждение изменений, установки программ и команд Git. Запрещай выход за пределы рабочей папки.</p><p>Например, <code>git --version</code> проверяет установленную версию. Разрешай понятные команды; если команда незнакомая, попроси объяснить её. Не передавай агенту пароли, токены и чужие персональные данные, особенно при использовании бесплатной модели.</p></article>
+      </div>
+    </section>
+
+    <section class="panel" id="prompts">
+      <div class="eyebrow">Практикум · готовые запросы</div>
+      <h2>Что написать агенту Kilo Code</h2>
+      <p class="muted">Выполняй запросы по очереди, проверяй результат каждого этапа. Замени пример фамилии на свою, а путь к материалам — на реальный путь. Тексты ниже составлены по демонстрации на созвоне.</p>
+      <div class="grid">
+        <article class="card"><div class="row"><h3>01 · Git и клонирование</h3><button type="button" class="btn secondary copy" data-copy="prompt1">Копировать</button></div>
+          <pre id="prompt1">Проверь, установлен ли Git на моём компьютере (git --version). Если нет, предложи способ установки для моей ОС и попроси подтверждение. Помоги настроить доступ к GitHub через обычную авторизацию, не запрашивая пароль или токен в чате.
+Клонируй https://github.com/RameevCollege/kernel_valley.git в выбранную мной рабочую папку пользователя (не в корень диска). Если локальная копия уже есть, используй её после проверки. Покажи путь к проекту, git remote -v и git status. Объясни, как открыть эту папку в VS Code.</pre></article>
+        <article class="card"><div class="row"><h3>02 · Личная ветка</h3><button type="button" class="btn secondary copy" data-copy="prompt2">Копировать</button></div>
+          <pre id="prompt2">В открытом репозитории Kernel Valley проверь git status и origin. Моя фамилия латиницей: ivanov (заменю на свою). Получи актуальные сведения об удалённых ветках. Если моя ветка уже существует, продолжи работу в ней; если нет, создай её от актуальной origin/master. Не удаляй ветки, не меняй master и не затирай незакоммиченные изменения. При конфликте остановись и объясни проблему. Покажи текущую ветку и статус.</pre></article>
+        <article class="card"><div class="row"><h3>03 · Добавление материалов</h3><button type="button" class="btn secondary copy" data-copy="prompt3">Копировать</button></div>
+          <pre id="prompt3">Я укажу папку, где лежат мои материалы по игре: [ПУТЬ К МОИМ МАТЕРИАЛАМ]. Проверь, что мы в моей личной ветке. Сначала изучи структуру проекта и предложи, куда добавить мои файлы, не перезаписывая чужие. Не копируй вложенную .git, пароли, токены, .env, кеши и временные файлы. После моего подтверждения добавь материалы и покажи список изменений и diff. Проверь, что нужные файлы присутствуют.</pre></article>
+        <article class="card"><div class="row"><h3>04 · Коммит и публикация</h3><button type="button" class="btn secondary copy" data-copy="prompt4">Копировать</button></div>
+          <pre id="prompt4">Проверь имя текущей ветки и покажи git status и diff. Подготовь подробное описание коммита: что добавлено, зачем и что ещё не готово. После моего подтверждения создай коммит только с моими материалами. Запушь мою личную ветку в origin с настройкой upstream при первом push. Не используй force push и не отправляй изменения в master. Проверь, что последний коммит есть на удалённой ветке, и дай ссылку на неё.</pre></article>
+      </div>
+      <p id="copy-status" class="status" role="status"></p>
+      <div class="notice"><strong>Для следующих задач:</strong> используй конкретный путь к файлу (ПКМ → Copy Relative Path), опиши ожидаемый результат и ограничения. Например: прочитай <code>DOCUMENTATION.md</code>, предложи лор и запиши его в <code>story_and_plot.txt</code>. Проверь Diff и только потом подтверждай коммит.</div>
+    </section>
+
+    <section class="panel" id="workflow">
+      <div class="eyebrow">Рабочий процесс команды</div>
+      <h2>Как устроена работа с Git</h2>
+      <div class="flow" aria-label="Последовательность работы">
+        <div><b>01 · GitHub → ПК</b>Получить обновления: Fetch / Pull своей ветки.</div>
+        <div><b>02 · ПК → Commit</b>Работать в личной ветке, проверять Diff и делать осмысленные коммиты.</div>
+        <div><b>03 · ПК → GitHub</b>Push своей ветки. Проверить опубликованные изменения.</div>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>Что смотреть в Source Control</h3><ul><li>Untracked (U) — новый файл, который Git ещё не отслеживает.</li><li>Diff — разница между версиями: добавленные и удалённые строки.</li><li>Commit — локальная запись изменений с описанием; Push отправляет её на GitHub.</li><li>Fetch получает сведения об удалённых обновлениях, Pull также интегрирует изменения в текущую ветку.</li></ul></article>
+        <article class="card"><h3>Команды для самопроверки</h3><pre><code>git --version
+git remote -v
+git branch --show-current
+git status
+git log -1 --stat</code></pre><p>В истории должен быть твой коммит, а текущая ветка должна совпадать с фамилией. На GitHub выбери её в списке веток и проверь файлы.</p></article>
+      </div>
+      <div class="notice"><strong>Важно:</strong> даже если Git управляет агент, изучай основы самостоятельно: <a href="https://learngitbranching.js.org/?locale=ru_RU" target="_blank" rel="noopener noreferrer">Learn Git Branching</a>. Это поможет разобраться с конфликтами и восстановлением изменений. Не запускай reset, rebase, cherry-pick или force push вслепую.</div>
+    </section>
+
+    <section class="panel" id="help">
+      <div class="eyebrow">Если что-то не получается</div>
+      <h2>Частые проблемы и критерий сдачи</h2>
+      <div class="grid">
+        <div class="card">
+          <details><summary>Ошибка 403 или слишком много попыток входа</summary><p>Проверь, в каком сервисе возникла ошибка: GitHub, Kilo Code или Copilot. Не создавай новые аккаунты подряд. Проверь вход через браузер, приглашение в репозиторий и перезапусти VS Code после успешной авторизации. Если ошибка остаётся, пришли скриншот руководителю.</p></details>
+          <details><summary>Git установлен, но редактор его не видит</summary><p>Перезапусти VS Code и проверь <code>git --version</code> в новом терминале. Если команда недоступна, попроси агента проверить PATH и предложить исправление для твоей ОС.</p></details>
+          <details><summary>Клонирование получилось, но нет прав или файлов</summary><p>Открой именно папку репозитория через File → Open Folder. Проверь, что GitHub-приглашение принято и что <code>origin</code> указывает на общий проект. При ошибке push проверь доступ и имя ветки.</p></details>
+          <details><summary>Агент предложил непонятную или опасную команду</summary><p>Не подтверждай её автоматически. Попроси объяснить назначение, затрагиваемые файлы и последствия. Если есть сомнения, пришли команду и скриншот руководителю.</p></details>
+        </div>
+        <article class="card"><h3>Что должно быть готово</h3><ul><li>VS Code, Kilo Code и Git работают.</li><li>В общем репозитории есть личная ветка с фамилией латиницей.</li><li>Все текущие материалы по игре находятся в этой ветке.</li><li>Последний коммит имеет содержательное описание и виден на GitHub.</li></ul><p><strong>Если застрял:</strong> пиши руководителю в Telegram, приложи скриншот ошибки без секретов и поясни, на каком шаге остановился. Можно договориться о дополнительной консультации.</p><a class="btn" href="https://github.com/RameevCollege/kernel_valley/branches" target="_blank" rel="noopener noreferrer">Проверить ветку на GitHub ↗</a></article>
+      </div>
+      <p class="notice">Не откладывай работу до следующего занятия. Прочитай материалы спринта, выполни ДЗ дома и приходи на созвон с результатом или конкретным вопросом.</p>
+    </section>
+  </main>
+  <footer><div class="wrap row"><strong>ЦКР · Инди-студия Колледжа им. Башира Рамеева · Kernel Valley</strong><div class="nav"><a href="sprint3.html">← Спринт 3</a><a href="index.html">Все спринты</a></div></div></footer>
+  <script>
+    "use strict";
+    const checks = Array.from(document.querySelectorAll(".steps input"));
+    const key = "kernel-valley-sprint4-homework-v1";
+    const checklistStatus = document.getElementById("checklist-status");
+    function updateProgress(save) {
+      const count = checks.filter(check => check.checked).length;
+      document.getElementById("progress").value = count;
+      document.getElementById("progress-text").textContent = "Выполнено " + count + " из 7";
+      checklistStatus.textContent = count === checks.length ? "Все шаги отмечены. Убедись, что ветка и коммит видны на GitHub." : "";
+      if (save) {
+        try { localStorage.setItem(key, JSON.stringify(checks.map(check => check.checked))); }
+        catch { checklistStatus.textContent += " Локальное сохранение отметок недоступно."; }
+      }
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(saved)) checks.forEach((check, i) => { check.checked = saved[i] === true; });
+    } catch {}
+    checks.forEach(check => check.addEventListener("change", () => updateProgress(true)));
+    document.getElementById("reset-checklist").addEventListener("click", () => {
+      checks.forEach(check => { check.checked = false; });
+      updateProgress(true);
+    });
+    updateProgress(false);
+    document.querySelectorAll(".copy").forEach(button => {
+      button.addEventListener("click", async () => {
+        const source = document.getElementById(button.dataset.copy);
+        const status = document.getElementById("copy-status");
+        try {
+          await navigator.clipboard.writeText(source.textContent);
+          status.textContent = "Промпт скопирован. Вставь его в Kilo Code.";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(source);
+          const selection = window.getSelection();
+          if (selection) { selection.removeAllRanges(); selection.addRange(range); }
+          status.textContent = "Автоматическое копирование недоступно. Скопируй выделенный текст (Ctrl+C / Cmd+C).";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
