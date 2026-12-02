@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/ShopModal.gd" id="1"]
+[ext_resource type="Script" path="res://autoload/EventBus.gd" id="2"]
+[ext_resource type="Script" path="res://autoload/GameState.gd" id="3"]
+
+[node name="ShopModal" type="Window"]
+title = "СЕЛЬПО"
+modal = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+text = "СЕЛЬПО"
+add_theme_font_size_override("font_size", 20)
+add_theme_color_override("font_color", Color("64ecff"))
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer"]
+size_flags_vertical = 3
+
+[node name="ContentVBox" type="VBoxContainer" parent="ScrollContainer"]

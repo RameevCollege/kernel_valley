@@ -1,0 +1,111 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/DronePainterModal.gd" id="1"]
+[ext_resource type="Script" path="res://autoload/EventBus.gd" id="2"]
+[ext_resource type="Script" path="res://autoload/GameState.gd" id="3"]
+
+[node name="DronePainterModal" type="Window"]
+title = "Планшет рисования дронов"
+modal = true
+close_requested.connect("close")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+
+[node name="Header" type="HBoxContainer" parent="VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="VBoxContainer/Header"]
+text = "ПЛАНШЕТ РИСОВАНИЯ ДРОНОВ 16×16"
+add_theme_font_size_override("font_size", 20)
+add_theme_color_override("font_color", Color("64ecff"))
+
+[node name="CloseButton" type="Button" parent="VBoxContainer/Header"]
+text = "✕"
+custom_minimum_size = Vector2(40, 40)
+pressed.connect("_close")
+
+[node name="MainContent" type="HBoxContainer" parent="VBoxContainer"]
+size_flags_vertical = 3
+
+[node name="CanvasArea" type="VBoxContainer" parent="MainContent"]
+
+[node name="Palette" type="HBoxContainer" parent="CanvasArea"]
+[node name="PaletteLabel" type="Label" parent="CanvasArea/Palette"]
+text = "Палитра:"
+add_theme_font_size_override("font_size", 14)
+add_theme_color_override("font_color", Color("c3dce3"))
+
+[node name="ColorButtons" type="HBoxContainer" parent="CanvasArea/Palette"]
+
+[node name="GridContainer" type="GridContainer" parent="CanvasArea"]
+columns = 16
+
+[node name="StatsPanel" type="VBoxContainer" parent="CanvasArea"]
+size_flags_horizontal = 2
+
+[node name="StatsTitle" type="Label" parent="CanvasArea/StatsPanel"]
+text = "ХАРАКТЕРИСТИКИ:"
+add_theme_font_size_override("font_size", 14)
+add_theme_color_override("font_color", Color("c3dce3"))
+
+[node name="SpeedLabel" type="Label" parent="CanvasArea/StatsPanel"]
+text = "Скорость: 60"
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("7199F1"))
+
+[node name="ArmorLabel" type="Label" parent="CanvasArea/StatsPanel"]
+text = "Броня: 10"
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("64748B"))
+
+[node name="CarryLabel" type="Label" parent="CanvasArea/StatsPanel"]
+text = "Грузоподъёмность: 1"
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("4ADE80"))
+
+[node name="DamageLabel" type="Label" parent="CanvasArea/StatsPanel"]
+text = "Урон: 2.0"
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("EFFE74"))
+
+[node name="RoleSelector" type="HBoxContainer" parent="CanvasArea/StatsPanel"]
+[node name="RoleLabel" type="Label" parent="CanvasArea/StatsPanel/RoleSelector"]
+text = "Роль:"
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("c3dce3"))
+
+[node name="RoleButtons" type="HBoxContainer" parent="CanvasArea/StatsPanel/RoleSelector"]
+
+[node name="CostLabel" type="Label" parent="CanvasArea/StatsPanel"]
+text = "Стоимость: 12 ч."
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("ffe082"))
+
+[node name="CompileButton" type="Button" parent="CanvasArea/StatsPanel"]
+text = "СКОМПИЛИРОВАТЬ ДРОНА"
+custom_minimum_size = Vector2(0, 50)
+pressed.connect("_compile_drone")
+
+[node name="RightPanel" type="VBoxContainer" parent="MainContent"]
+size_flags_horizontal = 2
+
+[node name="PreviewTitle" type="Label" parent="RightPanel"]
+text = "ПРЕДВАРИТЕЛЬНЫЙ ПРОСМОТР"
+add_theme_font_size_override("font_size", 14)
+add_theme_color_override("font_color", Color("c3dce3"))
+
+[node name="PreviewArea" type="TextureRect" parent="RightPanel"]
+custom_minimum_size = Vector2(256, 256)
+expand_mode = 2
+stretch_mode = 1
+
+[node name="PreviewLabel" type="Label" parent="RightPanel"]
+text = "Нарисуй дрона слева"
+add_theme_font_size_override("font_size", 12)
+add_theme_color_override("font_color", Color("96b8c5"))
+horizontal_alignment = 1
+
+[node name="HelpText" type="Label" parent="RightPanel"]
+text = "ЛКМ - рисовать | ПКМ - ластик\nСиний (#7199F1) - Скорость\nСерый (#64748B) - Броня\nЗелёный (#4ADE80) - Грузоподъёмность\nЖёлтый (#EFFE74) - Урон\nТёмный (#1E293B) - Контур"
+add_theme_font_size_override("font_size", 12)
+add_theme_color_override("font_color", Color("96b8c5"))
+autowrap_mode = 1
+custom_minimum_size = Vector2(280, 0)

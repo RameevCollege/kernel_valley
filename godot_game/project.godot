@@ -1,0 +1,42 @@
+; Kernel Valley: Урожай багов — Godot 4.4+ Full Game
+config_version=5
+[application]
+config/name="Kernel Valley: Урожай багов"
+run/main_scene="res://world/World.tscn"
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/default_texture_filter="Nearest"
+textures/default_filters/default_anisotropy_level=1
+[input]
+move_up={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 87, "physical_keycode": 87}, {"object": "InputEventKey", "keycode": 65362, "physical_keycode": 65362}]}
+move_down={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 83, "physical_keycode": 83}, {"object": "InputEventKey", "keycode": 65364, "physical_keycode": 65364}]}
+move_left={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 65, "physical_keycode": 65}, {"object": "InputEventKey", "keycode": 65361, "physical_keycode": 65361}]}
+move_right={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 68, "physical_keycode": 68}, {"object": "InputEventKey", "keycode": 65363, "physical_keycode": 65363}]}
+interact={"deadzone": 0.5, "events": [{"object": "InputEventMouseButton", "button_index": 1}]}
+tool_1={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 49, "physical_keycode": 49}]}
+tool_2={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 50, "physical_keycode": 50}]}
+tool_3={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 51, "physical_keycode": 51}]}
+tool_4={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 52, "physical_keycode": 52}]}
+tool_5={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 53, "physical_keycode": 53}]}
+tool_6={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 54, "physical_keycode": 54}]}
+toggle_shop={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 66, "physical_keycode": 66}]}
+toggle_land={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 76, "physical_keycode": 76}]}
+toggle_buildings={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 69, "physical_keycode": 69}]}
+switch_weapon={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 81, "physical_keycode": 81}]}
+ability={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 65505, "physical_keycode": 65505}]}
+pulse={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 32, "physical_keycode": 32}]}
+pause={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 65307, "physical_keycode": 65307}, {"object": "InputEventKey", "keycode": 80, "physical_keycode": 80}]}
+rotate_belt={"deadzone": 0.5, "events": [{"object": "InputEventKey", "keycode": 82, "physical_keycode": 82}]}
+[autoload]
+EventBus="*res://autoload/EventBus.gd"
+GameState="*res://autoload/GameState.gd"
+SaveManager="*res://autoload/SaveManager.gd"
+AudioManager="*res://autoload/AudioManager.gd"

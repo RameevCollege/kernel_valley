@@ -1,0 +1,75 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/TerminalQuizModal.gd" id="1"]
+[ext_resource type="Script" path="res://autoload/EventBus.gd" id="2"]
+[ext_resource type="Script" path="res://autoload/GameState.gd" id="3"]
+
+[node name="TerminalQuizModal" type="Window"]
+title = "Терминал ИБ"
+modal = true
+close_requested.connect("close")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+
+[node name="Header" type="HBoxContainer" parent="VBoxContainer"]
+[node name="TerminalLabel" type="Label" parent="VBoxContainer/Header"]
+text = "ТЕРМИНАЛ ИБ"
+add_theme_font_size_override("font_size", 20)
+add_theme_color_override("font_color", Color("64ecff"))
+
+[node name="SpeakerLabel" type="Label" parent="VBoxContainer/Header"]
+text = ""
+add_theme_font_size_override("font_size", 14)
+add_theme_color_override("font_color", Color("4ade80"))
+
+[node name="CloseButton" type="Button" parent="VBoxContainer/Header"]
+text = "✕"
+custom_minimum_size = Vector2(40, 40)
+pressed.connect("close")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer"]
+size_flags_vertical = 3
+custom_minimum_size = Vector2(600, 400)
+
+[node name="ContentVBox" type="VBoxContainer" parent="ScrollContainer"]
+add_theme_constant_override("separation", 12)
+
+[node name="TitleLabel" type="Label" parent="ScrollContainer/ContentVBox"]
+text = ""
+add_theme_font_size_override("font_size", 18)
+add_theme_color_override("font_color", Color("ffe082"))
+autowrap_mode = 1
+
+[node name="QuestionLabel" type="Label" parent="ScrollContainer/ContentVBox"]
+text = ""
+add_theme_font_size_override("font_size", 15)
+add_theme_color_override("font_color", Color("c3dce3"))
+autowrap_mode = 1
+
+[node name="AnswersContainer" type="VBoxContainer" parent="ScrollContainer/ContentVBox"]
+add_theme_constant_override("separation", 8)
+
+[node name="ExplanationLabel" type="Label" parent="ScrollContainer/ContentVBox"]
+text = ""
+add_theme_font_size_override("font_size", 13)
+add_theme_color_override("font_color", Color("96b8c5"))
+autowrap_mode = 1
+visible = false
+
+[node name="LogicGateContainer" type="VBoxContainer" parent="ScrollContainer/ContentVBox"]
+visible = false
+
+[node name="LogicGateTitle" type="Label" parent="ScrollContainer/ContentVBox/LogicGateContainer"]
+text = "ЛОГИЧЕСКИЕ ВЕНТИЛИ"
+add_theme_font_size_override("font_size", 16)
+add_theme_color_override("font_color", Color("64ecff"))
+
+[node name="LogicGateInputs" type="HBoxContainer" parent="ScrollContainer/ContentVBox/LogicGateContainer"]
+
+[node name="LogicGateOutput" type="HBoxContainer" parent="ScrollContainer/ContentVBox/LogicGateContainer"]
+
+[node name="StatusLabel" type="Label" parent="VBoxContainer"]
+text = ""
+add_theme_font_size_override("font_size", 14)
+add_theme_color_override("font_color", Color("ffe082"))
+horizontal_alignment = 1
