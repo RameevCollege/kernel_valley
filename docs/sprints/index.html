@@ -1,346 +1,717 @@
 <!DOCTYPE html>
-<html lang="ru" class="scroll-smooth">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Спринты · Kernel Valley: Урожай багов | Инди-студия Колледжа им. Б. Рамеева</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            rameev: {
-              bg: '#F4F5F7',
-              text: '#222222',
-              blue: '#2149A1',
-              sky: '#7199F1',
-              lime: '#EFFE74',
-              border: '#D4DCED',
-              card: '#FFFFFF',
-              dark: '#142242'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          boxShadow: {
-            'card': '0 4px 20px -2px rgba(33, 73, 161, 0.07)',
-            'card-hover': '0 12px 28px -4px rgba(33, 73, 161, 0.14)'
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Хаб спринтов · Kernel Valley: Урожай багов | Инди-студия Колледжа им. Б. Рамеева</title>
+  <link rel="stylesheet" href="assets/site-shell.css">
   <style>
-    body {
-      background-color: #F4F5F7;
-      color: #222222;
-      font-family: 'Inter', sans-serif;
+    :root {
+      --bg: #F4F5F7;
+      --text: #1B2434;
+      --muted: #4F5B72;
+      --blue: #2149A1;
+      --sky: #7199F1;
+      --lime: #EFFE74;
+      --border: #D4DCED;
+      --white: #FFFFFF;
+      --dark: #142242;
+      --green: #166534;
+      --green-bg: #ECFDF5;
+      --green-line: #86EFAC;
+      --blue-bg: #EFF6FF;
+      --blue-line: #93C5FD;
+      --amber: #92400E;
+      --amber-bg: #FFFBEB;
+      --amber-line: #FCD34D;
     }
-    .bg-tech-grid {
-      background-image: radial-gradient(#7199F1 1px, transparent 1px);
-      background-size: 20px 20px;
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 "Inter", system-ui, -apple-system, sans-serif;
+    }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+    .wrap { width: min(100% - 32px, 1280px); margin-inline: auto; }
+    main { display: grid; gap: 28px; padding-top: 28px; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(24px, 4vw, 44px);
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--blue) 0%, #1B3B82 55%, var(--dark) 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(113, 153, 241, 0.35);
+      box-shadow: 0 12px 34px -8px rgba(20, 34, 66, 0.25);
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(113, 153, 241, 0.28), transparent 70%);
+      top: -140px;
+      right: -100px;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 254, 116, 0.14), transparent 70%);
+      bottom: -120px;
+      left: -80px;
+      pointer-events: none;
+    }
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .badge-lime {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--text);
+      font: 800 12px/1 "JetBrains Mono", ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-glass {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E8F0FF;
+      font: 600 12px/1 "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 {
+      font-size: clamp(30px, 4.2vw, 50px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+    h1 span { color: var(--lime); }
+    .hero-desc {
+      margin-top: 14px;
+      max-width: 64ch;
+      color: #DCE7FF;
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font: 800 14px/1 "Inter", system-ui, sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--lime);
+      color: var(--text);
+      box-shadow: 0 6px 20px rgba(239, 254, 116, 0.22);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Status dashboard */
+    .status-box {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .status-kicker {
+      font: 700 11.5px/1 "JetBrains Mono", ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--lime);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: rgba(12, 21, 44, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-val {
+      font: 900 24px/1.1 "JetBrains Mono", ui-monospace, monospace;
+      color: #FFFFFF;
+    }
+    .kpi-val.is-lime { color: var(--lime); }
+    .kpi-val.is-green { color: #86EFAC; }
+    .kpi-lbl {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #D2E0FF;
+      line-height: 1.3;
+    }
+
+    /* Section headers */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font: 700 12px/1.2 "JetBrains Mono", ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    h2 {
+      font-size: clamp(23px, 2.8vw, 31px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
+      font: 700 12.5px/1 "Inter", system-ui, sans-serif;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--sky);
+      color: var(--blue);
+    }
+    .filter-btn.is-active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* Sprint Cards Grid */
+    .sprints-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .sprint-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 4px 20px -4px rgba(33, 73, 161, 0.08);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .sprint-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -6px rgba(33, 73, 161, 0.16);
+      border-color: var(--sky);
+    }
+    .sprint-card.is-featured {
+      grid-column: span 2;
+      border: 2px solid var(--blue);
+      background: linear-gradient(180deg, #F6F9FF 0%, #FFFFFF 120px);
+    }
+    .sprint-card[hidden] { display: none; }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font: 800 11.5px/1 "Inter", system-ui, sans-serif;
+    }
+    .pill-active {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+    .pill-done {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-line);
+    }
+    .pill-arch {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-line);
+    }
+    .sprint-date {
+      font: 700 12px/1 "JetBrains Mono", ui-monospace, monospace;
+      color: var(--muted);
+    }
+    .sprint-card h3 {
+      margin-top: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      transition: color 0.14s ease;
+    }
+    .sprint-card:hover h3 { color: var(--blue); }
+    .sprint-card p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 12px 0 0;
+      margin: 12px 0 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feature-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+    .card-foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 800 13.5px/1 "Inter", system-ui, sans-serif;
+      color: var(--blue);
+    }
+    .card-progress {
+      font: 700 11.5px/1 "JetBrains Mono", ui-monospace, monospace;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-line);
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+
+    /* Info Panels */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(22px, 3.5vw, 34px);
+      box-shadow: 0 4px 20px -4px rgba(33, 73, 161, 0.07);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .info-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .info-card code {
+      display: inline-block;
+      font: 700 12.5px/1.2 "JetBrains Mono", ui-monospace, monospace;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-line);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .info-card h4 {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .info-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .tool-link {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+    }
+    .tool-link:hover {
+      border-color: var(--sky);
+      background: var(--blue-bg);
+      transform: translateY(-2px);
+    }
+    .tool-link strong { font-size: 15px; color: var(--blue); }
+    .tool-link span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    @media (max-width: 1040px) {
+      .hero { grid-template-columns: 1fr; }
+      .sprints-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sprint-card.is-featured { grid-column: span 2; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .sprints-grid, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .sprint-card.is-featured { grid-column: span 1; }
+      .wrap { width: min(100% - 24px, 1280px); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-rameev-lime selection:text-rameev-blue">
+<body data-kv-page="index">
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rameev-border shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-rameev-blue flex items-center justify-center text-white font-black text-lg shadow-sm relative overflow-hidden shrink-0">
-          <span class="z-10 tracking-tighter">ЦКР</span>
-          <div class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-rameev-lime"></div>
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-bold uppercase tracking-wider text-rameev-blue bg-rameev-bg px-2.5 py-0.5 rounded-md border border-rameev-border">
-              Цифровой колледж им. Башира Рамеева
-            </span>
-            <span class="text-xs font-extrabold uppercase tracking-wider bg-rameev-lime text-rameev-text px-2.5 py-0.5 rounded-md border border-rameev-blue/20">
-              Хаб спринтов
-            </span>
-          </div>
-          <h1 class="text-base sm:text-lg font-extrabold text-rameev-text mt-0.5 flex items-center gap-2">
-            <span>Инди-студия: «Kernel Valley: Урожай багов»</span>
-            <a href="https://github.com/RameevCollege/kernel_valley" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1 text-xs font-mono font-medium text-rameev-blue bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-rameev-sky/40 transition-colors">
-              <i class="fa-brands fa-github"></i> RameevCollege/kernel_valley
-            </a>
-          </h1>
-        </div>
-      </div>
+  <div id="kv-header-mount"></div>
 
-      <nav class="flex flex-wrap items-center gap-1.5 bg-rameev-bg p-1.5 rounded-xl border border-rameev-border text-xs font-semibold">
-        <a href="sprint1.html" class="px-3 py-1.5 rounded-lg text-gray-700 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-check text-emerald-600"></i> Спринт 1
-        </a>
-        <a href="sprint2.html" class="px-3 py-1.5 rounded-lg text-gray-700 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-check text-emerald-600"></i> Спринт 2
-        </a>
-        <a href="sprint3.html" class="px-3 py-1.5 rounded-lg text-gray-700 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-check text-emerald-600"></i> Спринт 3
-        </a>
-        <a href="sprint4.html" class="px-3 py-1.5 rounded-lg bg-rameev-blue text-white shadow-sm hover:bg-rameev-dark transition-all flex items-center gap-1.5 font-bold">
-          <span class="w-2 h-2 rounded-full bg-rameev-lime"></span> Спринт 4
-        </a>
-      </nav>
-    </div>
-  </header>
-
-  <!-- MAIN CONTENT -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+  <main class="wrap" id="kv-main">
 
     <!-- HERO -->
-    <section class="relative rounded-3xl bg-gradient-to-br from-rameev-blue via-[#1B3B82] to-rameev-dark text-white p-6 sm:p-10 shadow-card overflow-hidden border border-rameev-sky/30">
-      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-rameev-sky/20 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-rameev-lime/10 blur-2xl pointer-events-none"></div>
-
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8 space-y-4">
-          <div class="inline-flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-rameev-lime text-rameev-text font-extrabold text-xs uppercase tracking-wider shadow-sm">
-              <i class="fa-solid fa-gamepad mr-1"></i> Архив и портал занятий
-            </span>
-            <span class="px-3 py-1 rounded-full bg-white/10 text-white/90 font-mono text-xs border border-white/15">
-              2D Pixel-Art RPG · Stardew + Factorio + Hacker Sim
-            </span>
-          </div>
-
-          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-            Kernel Valley: <span class="text-rameev-lime">Урожай багов</span>
-          </h2>
-
-          <p class="text-blue-100 text-sm sm:text-base leading-relaxed max-w-2xl">
-            Единый сайт материалов инди-студии Колледжа им. Башира Рамеева. Здесь собраны все интерактивные страницы спринтов: от формирования команды и первых прототипов до работы с ветками Git и вайб-кодинга в VS Code.
-          </p>
-
-          <div class="flex flex-wrap gap-3 pt-2">
-            <a href="sprint4.html" class="px-5 py-3 rounded-xl bg-rameev-lime text-rameev-text font-extrabold text-sm hover:brightness-95 transition flex items-center gap-2 shadow-lg">
-              <i class="fa-solid fa-bolt"></i> Открыть активный Спринт 4
-            </a>
-            <a href="#sprints-list" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition flex items-center gap-2">
-              <i class="fa-solid fa-layer-group text-rameev-lime"></i> Все спринты (4)
-            </a>
-          </div>
+    <section class="hero">
+      <div>
+        <div class="hero-badges">
+          <span class="badge-lime">Портал учебной инди-студии</span>
+          <span class="badge-glass">Godot 4 · Git · ИИ-агенты · MCP</span>
         </div>
-
-        <div class="lg:col-span-4">
-          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 space-y-3">
-            <div class="text-xs font-mono uppercase tracking-wider text-rameev-lime font-bold">
-              Статус студии
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-white">4</div>
-                <div class="text-xs text-blue-100">Спринта</div>
-              </div>
-              <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-rameev-lime">7</div>
-                <div class="text-xs text-blue-100">Шагов в текущем ДЗ</div>
-              </div>
-              <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-white">45</div>
-                <div class="text-xs text-blue-100">Минут на созвон в неделю</div>
-              </div>
-              <div class="bg-black/20 rounded-xl p-3 border border-white/10">
-                <div class="text-2xl font-black font-mono text-emerald-300">HTML5</div>
-                <div class="text-xs text-blue-100">Офлайн-стек</div>
-              </div>
-            </div>
-          </div>
+        <h1>Kernel Valley: <span>Урожай багов</span></h1>
+        <p class="hero-desc">
+          Единый учебный портал инди-студии Цифрового колледжа им. Башира Рамеева.
+          Здесь собраны все спринты с общей навигацией и быстрым поиском (<kbd>Ctrl+K</kbd>):
+          от концепта и первых прототипов до переезда на Godot 4, MCP и экономии токенов через Repomix.
+        </p>
+        <div class="hero-actions">
+          <a href="sprint5.html" class="btn btn-primary">Открыть актуальный Спринт 5 →</a>
+          <a href="#sprints-list" class="btn btn-ghost">Дорожная карта (5)</a>
         </div>
       </div>
+
+      <aside class="status-box" aria-label="Статус студии">
+        <div class="status-kicker">Статус студии · Декабрь 2026</div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">5</div>
+            <div class="kpi-lbl">Спринтов в архиве и работе</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val is-lime" id="hub-s5-progress">0/6</div>
+            <div class="kpi-lbl">Твой прогресс в Спринте 5</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val is-green">Godot 4</div>
+            <div class="kpi-lbl">Актуальный движок проекта</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">45 мин</div>
+            <div class="kpi-lbl">Еженедельный созвон по вторникам</div>
+          </div>
+        </div>
+      </aside>
     </section>
 
-    <!-- SPRINTS LIST -->
-    <section id="sprints-list" class="space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
+    <!-- SPRINTS ROADMAP -->
+    <section id="sprints-list">
+      <div class="section-head">
         <div>
-          <span class="text-xs font-mono font-bold uppercase tracking-wider text-rameev-blue">Дорожная карта занятий</span>
-          <h3 class="text-2xl sm:text-3xl font-black text-rameev-text mt-1">Спринты инди-студии</h3>
+          <span class="eyebrow">Дорожная карта занятий</span>
+          <h2>Все спринты инди-студии</h2>
         </div>
-        <div class="text-xs text-gray-500 font-medium">
-          Нажмите на карточку, чтобы открыть интерактивную страницу занятия
+        <div class="filter-pills" role="group" aria-label="Фильтр спринтов">
+          <button type="button" class="filter-btn is-active" data-filter="all">Все (5)</button>
+          <button type="button" class="filter-btn" data-filter="active">Актуальный</button>
+          <button type="button" class="filter-btn" data-filter="completed">Пройденные</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div class="sprints-grid">
 
-        <!-- SPRINT 1 -->
-        <a href="sprint1.html" class="group bg-white rounded-2xl border border-rameev-border p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-check"></i> Завершён
-              </span>
-              <span class="font-mono text-xs font-bold text-gray-400">Спринт 01</span>
+        <!-- SPRINT 5 (FEATURED ACTIVE) -->
+        <a href="sprint5.html" class="sprint-card is-featured" data-status="active">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-active">● Активный спринт</span>
+              <span class="sprint-date">Спринт 05 · 01.12.2026</span>
             </div>
-
-            <div>
-              <h4 class="text-xl font-black text-rameev-text group-hover:text-rameev-blue transition-colors">
-                Старт студии и концепт игры
-              </h4>
-              <p class="text-sm text-gray-600 mt-2 leading-relaxed">
-                Оцифровка команды из 12 человек, распределение по 4 отделам и рождение сеттинга: советский ИБ-андроид на ферме с конвейерами.
-              </p>
-            </div>
-
-            <ul class="space-y-1.5 text-xs text-gray-600 pt-2 border-t border-rameev-border/60">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Персональный фильтр участника</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Конструктор промпта для первого MVP</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Тёмная тема Liquid Glass</li>
+            <h3>Переезд на Godot 4, MCP и экономия токенов через Repomix</h3>
+            <p>
+              Собрали все прототипы команды в <code>master</code>, переходим на движок Godot 4 с подключением Godot MCP,
+              разбираем схему «Repomix → Архитектор → Исполнитель» и запускаем творческую неделю с интригой до следующего merge.
+            </p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span> Интерактивное ДЗ из 6 шагов (установка Godot 4 + MCP + своя фича в ветке)</li>
+              <li><span class="feature-dot"></span> Схема экономии токенов: <code>repomix --compress</code>, <code>.repomixignore</code> и EN-промпты</li>
+              <li><span class="feature-dot"></span> Готовые промпты для Kilo Code, CLI-команды и идеи для творческой ветки</li>
             </ul>
           </div>
-
-          <div class="mt-6 pt-4 border-t border-rameev-border/60 flex items-center justify-between text-sm font-bold text-rameev-blue">
-            <span>Открыть Спринт 1</span>
-            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          <div class="card-foot">
+            <span>Открыть Спринт 5 →</span>
+            <span class="card-progress" id="card-s5-badge">ДЗ: 0 из 6</span>
           </div>
         </a>
 
-        <!-- SPRINT 2 -->
-        <a href="sprint2.html" class="group bg-white rounded-2xl border border-rameev-border p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-check"></i> Завершён
-              </span>
-              <span class="font-mono text-xs font-bold text-gray-400">Спринт 02 · 10.11.2026</span>
+        <!-- SPRINT 4 -->
+        <a href="sprint4.html" class="sprint-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-done">✓ Завершён</span>
+              <span class="sprint-date">Спринт 04 · 24.11.2026</span>
             </div>
-
-            <div>
-              <h4 class="text-xl font-black text-rameev-text group-hover:text-rameev-blue transition-colors">
-                Питчинг MVP и магия Git
-              </h4>
-              <p class="text-sm text-gray-600 mt-2 leading-relaxed">
-                Смотр первых прототипов с таймером питча, выбор 2D Pixel-Art Top-Down стиля и 4 интерактивных мультика про Git и GitHub.
-              </p>
-            </div>
-
-            <ul class="space-y-1.5 text-xs text-gray-600 pt-2 border-t border-rameev-border/60">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Таймер питчинга (2:00)</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> 4 анимированных сценария Git</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-600"></i> Словарь терминов и песочница</li>
+            <h3>От VS Code до личной ветки на GitHub</h3>
+            <p>Настройка Kilo Code и Git с нуля, переход на личные ветки с фамилиями, практика коммитов, Diff и публикации материалов.</p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span> Чек-лист настройки из 7 шагов</li>
+              <li><span class="feature-dot"></span> 4 готовых промпта для Kilo Code</li>
+              <li><span class="feature-dot"></span> Разбор ошибок Git и доступа</li>
             </ul>
           </div>
-
-          <div class="mt-6 pt-4 border-t border-rameev-border/60 flex items-center justify-between text-sm font-bold text-rameev-blue">
-            <span>Открыть Спринт 2</span>
-            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          <div class="card-foot">
+            <span>Открыть Спринт 4 →</span>
+            <span class="card-progress" id="card-s4-badge">ДЗ: 0 из 7</span>
           </div>
         </a>
 
         <!-- SPRINT 3 -->
-        <a href="sprint3.html" class="group bg-white rounded-2xl border border-rameev-border p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-check"></i> Архив
-              </span>
-              <span class="font-mono text-xs font-bold text-rameev-blue">Спринт 03 · 17.11.2026</span>
+        <a href="sprint3.html" class="sprint-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-arch">Архив</span>
+              <span class="sprint-date">Спринт 03 · 17.11.2026</span>
             </div>
-
-            <div>
-              <h4 class="text-xl font-black text-rameev-text group-hover:text-rameev-blue transition-colors">
-                Ветки Git и VS Code + Kilo Code
-              </h4>
-              <p class="text-sm text-gray-600 mt-2 leading-relaxed">
-                Чек-лист из 5 шагов, первоначальный план веток отделов, промпты для ИИ-агентов и задачи по отделам. Актуальная схема работы — в Спринте 4.
-              </p>
-            </div>
-
-            <ul class="space-y-1.5 text-xs text-gray-600 pt-2 border-t border-rameev-border/60">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Интерактивная карта веток Git</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Гайд по Kilo Code и моделям 2026</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Задачи для Dev, GD, Art и Sound/QA</li>
+            <h3>Ветки Git и VS Code + Kilo Code</h3>
+            <p>Первоначальная карта веток отделов, обзор вайб-кодинга в VS Code и подробный гайд по ИИ-моделям 2026 года.</p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span> Интерактивная карта веток Git</li>
+              <li><span class="feature-dot"></span> Гайд по Kilo Code и моделям</li>
+              <li><span class="feature-dot"></span> Задачи для Dev, GD, Art и Sound/QA</li>
             </ul>
           </div>
-
-          <div class="mt-6 pt-4 border-t border-rameev-border/60 flex items-center justify-between text-sm font-extrabold text-rameev-blue">
-            <span>Перейти к Спринту 3</span>
-            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          <div class="card-foot">
+            <span>Открыть Спринт 3 →</span>
           </div>
         </a>
 
-        <!-- SPRINT 4 (ACTIVE) -->
-        <a href="sprint4.html" class="group bg-white rounded-2xl border-2 border-rameev-blue p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-rameev-blue text-white text-xs font-extrabold">В работе</span>
-              <span class="font-mono text-xs font-bold text-rameev-blue">Спринт 04 · 24.11.2026</span>
+        <!-- SPRINT 2 -->
+        <a href="sprint2.html" class="sprint-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-done">✓ Завершён</span>
+              <span class="sprint-date">Спринт 02 · 10.11.2026</span>
             </div>
-            <div>
-              <h4 class="text-xl font-black text-rameev-text group-hover:text-rameev-blue transition-colors">От VS Code до личной ветки</h4>
-              <p class="text-sm text-gray-600 mt-2 leading-relaxed">Настройка Kilo Code и Git, переход на личные ветки с фамилиями, практика коммитов и публикации материалов игры.</p>
-            </div>
-            <ul class="space-y-1.5 text-xs text-gray-600 pt-2 border-t border-rameev-border/60">
-              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Домашнее задание: 7 шагов</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Готовые промпты для Kilo Code</li>
-              <li class="flex items-center gap-2"><i class="fa-solid fa-bolt text-rameev-blue"></i> Решение проблем с Git и входом</li>
+            <h3>Питчинг MVP и магия Git</h3>
+            <p>Смотр первых прототипов с таймером питча, выбор 2D Pixel-Art Top-Down стиля и 4 интерактивных мультика про Git.</p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span> Встроенный таймер питчинга (2:00)</li>
+              <li><span class="feature-dot"></span> 4 анимированных сценария Git</li>
+              <li><span class="feature-dot"></span> Словарь терминов и тренажёр</li>
             </ul>
           </div>
-          <div class="mt-6 pt-4 border-t border-rameev-border/60 flex items-center justify-between text-sm font-extrabold text-rameev-blue">
-            <span>Перейти к Спринту 4</span>
-            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          <div class="card-foot">
+            <span>Открыть Спринт 2 →</span>
+          </div>
+        </a>
+
+        <!-- SPRINT 1 -->
+        <a href="sprint1.html" class="sprint-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-done">✓ Завершён</span>
+              <span class="sprint-date">Спринт 01 · 03.11.2026</span>
+            </div>
+            <h3>Старт студии и концепт игры</h3>
+            <p>Формирование команды из 12 человек, распределение по 4 отделам и рождение сеттинга Kernel Valley: кибер-ферма с конвейерами.</p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span> Персональный фильтр участника</li>
+              <li><span class="feature-dot"></span> Конструктор промпта для первого MVP</li>
+              <li><span class="feature-dot"></span> Светлая тема и Liquid Glass (тёмная)</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span>Открыть Спринт 1 →</span>
           </div>
         </a>
 
       </div>
     </section>
 
-    <!-- DEPARTMENTS QUICK INFO -->
-    <section class="bg-white rounded-3xl border border-rameev-border p-6 sm:p-8 shadow-card bg-tech-grid bg-opacity-10">
-      <div class="bg-white/95 rounded-2xl p-5 sm:p-6 border border-rameev-border/70">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <div>
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-rameev-blue">Структура репозитория · с 24.11.2026</span>
-            <h3 class="text-xl font-black text-rameev-text mt-0.5">Общая ветка и личные ветки участников</h3>
-          </div>
-          <a href="sprint4.html#homework" class="text-xs font-bold text-rameev-blue hover:underline flex items-center gap-1">
-            Открыть актуальное ДЗ <i class="fa-solid fa-arrow-up-right-from-square"></i>
-          </a>
+    <!-- STUDIO STACK & REPO STRUCTURE -->
+    <section class="panel" id="studio-stack">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Архитектура репозитория · с 01.12.2026</span>
+          <h2>Как устроен проект Kernel Valley сейчас</h2>
         </div>
+        <a href="sprint5.html#homework" style="font-weight: 700; font-size: 13.5px;">Актуальное ДЗ →</a>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-rameev-bg border border-rameev-border">
-            <div class="font-mono text-xs font-bold text-rameev-blue">master</div>
-            <div class="font-bold text-sm mt-1">Общая ветка проекта</div>
-            <p class="text-xs text-gray-600 mt-1">Единая кодовая база Kernel Valley.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-rameev-bg border border-rameev-border">
-            <div class="font-mono text-xs font-bold text-rameev-blue">ivanov (пример)</div>
-            <div class="font-bold text-sm mt-1">Личная ветка участника</div>
-            <p class="text-xs text-gray-600 mt-1">Фамилия латиницей, свои материалы, подробный коммит и push.</p>
-          </div>
+      <div class="grid-3">
+        <div class="info-card">
+          <code>master</code>
+          <h4>Общая ветка проекта</h4>
+          <p>Содержит сводный сюжет (<code>СЮЖЕТ.md</code>), план <code>GODOT_TODO.md</code>, прототипы в <code>mvp/</code> и основную игру <code>godot_game/</code>.</p>
         </div>
-        <p class="text-sm text-gray-600 mt-4">Прежний план веток отделов сохранён в <a href="sprint3.html#branches" class="text-rameev-blue font-bold underline">архиве Спринта 3</a>. Сейчас работаем по индивидуальной схеме.</p>
+        <div class="info-card">
+          <code>ivanov (фамилия)</code>
+          <h4>Личная ветка участника</h4>
+          <p>Каждый подтягивает свежий <code>master</code> в свою ветку, добавляет свои фичи, делает локальные коммиты и готовится к <code>git merge</code>.</p>
+        </div>
+        <div class="info-card">
+          <code>godot_game/</code>
+          <h4>Единая сборка на Godot 4</h4>
+          <p>Модульная архитектура на GDScript 2.0, <code>TileMapLayer</code>, <code>AStarGrid2D</code>, шейдерах и управлении через Godot MCP.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section class="panel" id="resources">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">База знаний студии</span>
+          <h2>Ключевые инструменты и ссылки</h2>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <a class="tool-link" href="https://godotengine.org/download/" target="_blank" rel="noopener noreferrer">
+          <strong>Godot Engine 4 ↗</strong>
+          <span>Официальный сайт движка. Бесплатный, лёгкий, кроссплатформенный.</span>
+        </a>
+        <a class="tool-link" href="https://repomix.com/" target="_blank" rel="noopener noreferrer">
+          <strong>Repomix ↗</strong>
+          <span>Упаковка репозитория в один Markdown-файл для экономии токенов в чате.</span>
+        </a>
+        <a class="tool-link" href="https://kilo.ai/" target="_blank" rel="noopener noreferrer">
+          <strong>Kilo Code (VS Code) ↗</strong>
+          <span>ИИ-агент в редакторе с бесплатными моделями и поддержкой MCP-серверов.</span>
+        </a>
+        <a class="tool-link" href="https://learngitbranching.js.org/?locale=ru_RU" target="_blank" rel="noopener noreferrer">
+          <strong>Learn Git Branching ↗</strong>
+          <span>Интерактивный тренажёр веток, коммитов и слияний (<code>git merge</code>).</span>
+        </a>
       </div>
     </section>
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-rameev-border bg-white mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-500">
-      <div class="flex items-center gap-2 font-semibold text-rameev-text">
-        <span class="px-2 py-0.5 rounded bg-rameev-blue text-white font-black">ЦКР</span>
-        <span>Инди-студия Колледжа им. Башира Рамеева · Kernel Valley</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-4 font-semibold">
-        <a href="sprint1.html" class="hover:text-rameev-blue transition-colors">Спринт 1</a>
-        <a href="sprint2.html" class="hover:text-rameev-blue transition-colors">Спринт 2</a>
-        <a href="sprint3.html" class="hover:text-rameev-blue transition-colors">Спринт 3</a>
-        <a href="sprint4.html" class="hover:text-rameev-blue transition-colors">Спринт 4</a>
-      </div>
-    </div>
-  </footer>
+  <div id="kv-footer-mount"></div>
 
+  <script src="assets/site-shell.js"></script>
+  <script>
+    "use strict";
+    (function () {
+      function readProgress(key, total) {
+        try {
+          var arr = JSON.parse(localStorage.getItem(key));
+          if (Array.isArray(arr)) {
+            return arr.filter(Boolean).length;
+          }
+        } catch (e) {}
+        return 0;
+      }
+
+      var s5Done = readProgress("kernel-valley-sprint5-homework-v1", 6);
+      var s4Done = readProgress("kernel-valley-sprint4-homework-v1", 7);
+
+      var hubS5 = document.getElementById("hub-s5-progress");
+      var cardS5 = document.getElementById("card-s5-badge");
+      var cardS4 = document.getElementById("card-s4-badge");
+      if (hubS5) hubS5.textContent = s5Done + "/6";
+      if (cardS5) cardS5.textContent = "ДЗ: " + s5Done + " из 6";
+      if (cardS4) cardS4.textContent = "ДЗ: " + s4Done + " из 7";
+
+      var filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+      var cards = Array.from(document.querySelectorAll(".sprint-card"));
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.dataset.filter;
+          filterBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          cards.forEach(function (card) {
+            var show = mode === "all" || card.dataset.status === mode;
+            card.hidden = !show;
+          });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

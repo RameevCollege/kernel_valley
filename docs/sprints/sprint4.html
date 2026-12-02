@@ -17,20 +17,9 @@
     button,input{font:inherit}
     :focus-visible{outline:3px solid var(--blue);outline-offset:4px}
     .wrap{width:min(100% - 32px,1280px);margin-inline:auto}
-    header{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 4px 20px -2px #2149A112}
-    .top,.brand,.nav,.actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .top{justify-content:space-between;padding:12px 0}
-    .logo{display:grid;place-items:center;position:relative;overflow:hidden;width:44px;height:44px;border-radius:12px;background:var(--blue);color:white;font-weight:900;flex:none}
-    .logo:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--lime);right:-5px;bottom:-5px}
-    .brand-text{flex:1;min-width:0}
+    .actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
     .eyebrow,.tag{font:700 12px/1.4 "JetBrains Mono",monospace;letter-spacing:.04em}
     .eyebrow{color:var(--blue);text-transform:uppercase}
-    .brand strong{display:block;font-size:16px}
-    .nav{gap:4px}
-    .nav a,.nav span{padding:7px 11px;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none}
-    .nav a:hover{background:var(--bg)}
-    .nav [aria-current]{background:var(--blue);color:white}
-    .sections{border-top:1px solid var(--border);padding:7px 0;overflow-x:auto;display:flex;gap:4px;white-space:nowrap}
     main{display:grid;gap:24px;padding-block:28px}
     .panel,.hero{padding:clamp(20px,4vw,38px);border:1px solid var(--border);border-radius:24px;box-shadow:0 4px 20px -2px #2149A112;background:white;min-width:0}
     .hero{background:linear-gradient(135deg,var(--blue),var(--dark));color:white;display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:28px}
@@ -74,7 +63,6 @@
     details p{margin:8px 0}
     ul,ol{padding-left:22px}
     li+li{margin-top:5px}
-    footer{border-top:1px solid var(--border);background:white;padding:22px 0;color:#4b5563;font-size:13px}
     .status{min-height:1.6em;font-size:14px;color:var(--blue)}
     /* Section and task colors follow the semantic accents of the previous sprints. */
     #results{--accent:var(--blue);--tint:var(--blue-bg);--line:var(--blue-line)}
@@ -116,28 +104,14 @@
     .sections a[href="#homework"]{background:var(--green-bg);color:var(--green)}
     .sections a[href="#prompts"]{background:var(--purple-bg);color:var(--purple)}
     .sections a[href="#help"]{background:var(--amber-bg);color:var(--amber)}
-    @media(max-width:760px){.hero,.grid,.flow{grid-template-columns:1fr}.top{gap:5px}.brand strong{font-size:14px}header{position:static}html{scroll-padding-top:1rem}.wrap{width:min(100% - 24px,1280px)}}
+    @media(max-width:760px){.hero,.grid,.flow{grid-template-columns:1fr}.wrap{width:min(100% - 24px,1280px)}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
+  <link rel="stylesheet" href="assets/site-shell.css">
 </head>
-<body>
-  <header>
-    <div class="wrap">
-      <div class="top">
-        <div class="brand">
-          <span class="logo" aria-hidden="true">ЦКР</span>
-          <div class="brand-text"><div class="eyebrow">Цифровой колледж им. Башира Рамеева · 24.11.2026</div><strong>Инди-студия: «Kernel Valley: Урожай багов»</strong></div>
-        </div>
-        <nav class="nav" aria-label="Спринты">
-          <a href="index.html">Хаб</a><a href="sprint1.html">1</a><a href="sprint2.html">2</a><a href="sprint3.html">3</a><span aria-current="page">Спринт 4</span>
-        </nav>
-      </div>
-      <nav class="nav sections" aria-label="Разделы занятия">
-        <a href="#results">Итоги</a><a href="#homework">ДЗ · 7 шагов</a><a href="#setup">Настройка</a><a href="#prompts">Промпты</a><a href="#workflow">Git-процесс</a><a href="#help">Помощь</a>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap">
+<body data-kv-page="sprint4">
+  <div id="kv-header-mount"></div>
+  <main class="wrap" id="kv-main">
     <section class="hero" id="hero">
       <div>
         <span class="tag">Спринт 04 · Практикум 24 ноября 2026</span>
@@ -248,7 +222,8 @@ git log -1 --stat</code></pre><p>В истории должен быть тво�
       <p class="notice">Не откладывай работу до следующего занятия. Прочитай материалы спринта, выполни ДЗ дома и приходи на созвон с результатом или конкретным вопросом.</p>
     </section>
   </main>
-  <footer><div class="wrap row"><strong>ЦКР · Инди-студия Колледжа им. Башира Рамеева · Kernel Valley</strong><div class="nav"><a href="sprint3.html">← Спринт 3</a><a href="index.html">Все спринты</a></div></div></footer>
+  <div id="kv-footer-mount"></div>
+  <script src="assets/site-shell.js"></script>
   <script>
     "use strict";
     const checks = Array.from(document.querySelectorAll(".steps input"));

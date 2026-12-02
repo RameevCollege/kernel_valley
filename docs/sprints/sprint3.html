@@ -90,8 +90,9 @@
             color: #E2E8F0;
         }
     </style>
+    <link rel="stylesheet" href="assets/site-shell.css">
 </head>
-<body class="min-h-screen flex flex-col selection:bg-rameev-lime selection:text-rameev-blue">
+<body class="min-h-screen flex flex-col selection:bg-rameev-lime selection:text-rameev-blue" data-kv-page="sprint3">
 
     <!-- Toast Notification for Clipboard & Actions -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -106,79 +107,7 @@
         </div>
     </div>
 
-    <!-- TOP STICKY HEADER -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rameev-border shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
-                <!-- Brand & College Logo -->
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-rameev-blue flex items-center justify-center text-white font-black text-lg shadow-sm relative overflow-hidden shrink-0">
-                        <span class="z-10 tracking-tighter">ЦКР</span>
-                        <div class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-rameev-lime"></div>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-bold uppercase tracking-wider text-rameev-blue bg-rameev-bg px-2.5 py-0.5 rounded-md border border-rameev-border">
-                                Цифровой колледж им. Башира Рамеева
-                            </span>
-                            <span class="text-xs font-extrabold uppercase tracking-wider bg-rameev-lime text-rameev-text px-2.5 py-0.5 rounded-md border border-rameev-blue/20">
-                                Спринт 03 · 17.11.2026
-                            </span>
-                        </div>
-                        <h1 class="text-base sm:text-lg font-extrabold text-rameev-text mt-0.5 flex items-center gap-2">
-                            <span>Инди-студия: «Kernel Valley: Урожай багов»</span>
-                            <span class="hidden md:inline-flex items-center gap-1 text-xs font-mono font-medium text-rameev-blue bg-blue-50 px-2 py-0.5 rounded border border-rameev-sky/40">
-                                <i class="fa-brands fa-github"></i> Rameev-College/Kernel-Valley
-                            </span>
-                        </h1>
-                    </div>
-                </div>
-
-                <!-- Sprint Switcher Pills -->
-                <div class="flex flex-wrap items-center gap-1.5 bg-rameev-bg p-1.5 rounded-xl border border-rameev-border text-xs font-semibold">
-                    <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-gray-600 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1" title="Главная страница всех спринтов">
-                        <i class="fa-solid fa-layer-group text-rameev-blue"></i>
-                        <span class="hidden sm:inline">Хаб</span>
-                    </a>
-                    <button onclick="openSprintModal(1)" class="px-2.5 py-1.5 rounded-lg text-gray-600 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1" title="Посмотреть итоги Спринта 1">
-                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                        <span>Спринт 1</span>
-                    </button>
-                    <button onclick="openSprintModal(2)" class="px-2.5 py-1.5 rounded-lg text-gray-600 hover:text-rameev-blue hover:bg-white transition-all flex items-center gap-1" title="Посмотреть итоги Спринта 2">
-                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                        <span>Спринт 2</span>
-                    </button>
-                    <span class="px-3 py-1.5 rounded-lg bg-rameev-blue text-white shadow-sm flex items-center gap-1.5 font-bold">
-                        <span class="w-2 h-2 rounded-full bg-rameev-lime animate-pulse"></span>
-                        <span>Спринт 3 · Архив</span>
-                    </span>
-                    <a href="sprint4.html" class="px-3 py-1.5 rounded-lg bg-rameev-lime text-rameev-text font-bold">Спринт 4 · ДЗ</a>
-                </div>
-            </div>
-
-            <!-- Section Quick Navigation Bar -->
-            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2 border-t border-rameev-border/60 text-xs sm:text-sm font-medium no-scrollbar">
-                <a href="#hero" class="px-3 py-1.5 rounded-lg hover:bg-rameev-bg hover:text-rameev-blue transition-colors whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fa-solid fa-compass text-rameev-sky"></i> Фокус недели
-                </a>
-                <a href="#checklist" class="px-3 py-1.5 rounded-lg hover:bg-rameev-bg hover:text-rameev-blue transition-colors whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fa-solid fa-list-check text-rameev-blue"></i> Чек-лист (5 шагов)
-                </a>
-                <a href="#branches" class="px-3 py-1.5 rounded-lg hover:bg-rameev-bg hover:text-rameev-blue transition-colors whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fa-solid fa-code-branch text-rameev-blue"></i> Карта веток Git
-                </a>
-                <a href="#vibecoding" class="px-3 py-1.5 rounded-lg hover:bg-rameev-bg hover:text-rameev-blue transition-colors whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fa-solid fa-wand-magic-sparkles text-rameev-blue"></i> VS Code + Kilo Code
-                </a>
-                <a href="#tasks" class="px-3 py-1.5 rounded-lg hover:bg-rameev-bg hover:text-rameev-blue transition-colors whitespace-nowrap flex items-center gap-1.5">
-                    <i class="fa-solid fa-users-gear text-rameev-blue"></i> Задачи отделов
-                </a>
-                <a href="#ai-guide" class="px-3 py-1.5 rounded-lg bg-rameev-lime/60 hover:bg-rameev-lime text-rameev-text font-bold transition-colors whitespace-nowrap flex items-center gap-1.5 ml-auto border border-rameev-blue/15">
-                    <i class="fa-solid fa-microchip text-rameev-blue"></i> Гайд по ИИ (Q&A 2026)
-                </a>
-            </nav>
-        </div>
-    </header>
+    <div id="kv-header-mount"></div>
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
@@ -808,20 +737,8 @@
 
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-rameev-border mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-            <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-lg bg-rameev-blue text-white font-black flex items-center justify-center text-xs">ЦКР</span>
-                <span>Цифровой колледж им. Башира Рамеева · Кружок «Проектная деятельность: Инди-студия»</span>
-            </div>
-            <div class="flex items-center gap-4 font-mono">
-                <span>Спринт 03 (17.11.2026)</span>
-                <span>•</span>
-                <span class="text-rameev-blue font-bold">Kernel Valley: Урожай багов</span>
-            </div>
-        </div>
-    </footer>
+    <div id="kv-footer-mount"></div>
+    <script src="assets/site-shell.js"></script>
 
     <!-- ==========================================
          JAVASCRIPT LOGIC & DATA
