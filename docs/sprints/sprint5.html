@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Спринт 05 · Переезд на Godot 4, MCP и Repomix | Kernel Valley · Колледж им. Б. Рамеева</title>
+  <link rel="stylesheet" href="assets/site-shell.css">
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --text: #1B2434;
+      --muted: #4F5B72;
+      --blue: #2149A1;
+      --sky: #7199F1;
+      --lime: #EFFE74;
+      --border: #D4DCED;
+      --white: #FFFFFF;
+      --dark: #142242;
+      --blue-bg: #EFF6FF; --blue-line: #93C5FD;
+      --green: #166534; --green-bg: #ECFDF5; --green-line: #86EFAC;
+      --purple: #6B21A8; --purple-bg: #FAF5FF; --purple-line: #D8B4FE;
+      --amber: #92400E; --amber-bg: #FFFBEB; --amber-line: #FCD34D;
+      --rose: #9F1239; --rose-bg: #FFF1F2; --rose-line: #FDA4AF;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 "Inter", system-ui, -apple-system, sans-serif;
+    }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    button, input { font: inherit; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+    .wrap { width: min(100% - 32px, 1280px); margin-inline: auto; }
+    main { display: grid; gap: 24px; padding-top: 28px; }
+
+    .panel, .hero {
+      padding: clamp(22px, 4vw, 38px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 4px 20px -2px rgba(33, 73, 161, 0.08);
+      background: var(--white);
+      min-width: 0;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--blue) 0%, #1B3B82 58%, var(--dark) 100%);
+      color: #FFFFFF;
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(113, 153, 241, 0.28), transparent 70%);
+      top: -120px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    h1, h2, h3, p { margin: 0 0 12px; }
+    h1 { font-size: clamp(28px, 4vw, 46px); line-height: 1.13; letter-spacing: -0.035em; }
+    h2 { font-size: clamp(22px, 2.8vw, 32px); line-height: 1.22; letter-spacing: -0.02em; }
+    h3 { font-size: 18px; line-height: 1.35; }
+    .hero h1 span { color: var(--lime); }
+
+    .eyebrow, .tag {
+      font: 700 12px/1.4 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: 0.04em;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 11px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      background: var(--tint, var(--blue-bg));
+      color: var(--accent, var(--blue));
+      border: 1px solid var(--line, var(--blue-line));
+    }
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      background: var(--lime);
+      color: var(--text);
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero aside {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      padding: 22px;
+      border-radius: 18px;
+    }
+    .big {
+      font: 900 36px/1.1 "JetBrains Mono", ui-monospace, monospace;
+      color: var(--lime);
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); }
+    .hero .muted { color: #DCE7FF; }
+
+    .actions, .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .row { justify-content: space-between; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      background: var(--blue);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn.secondary {
+      background: #FFFFFF;
+      color: var(--blue);
+      border-color: var(--border);
+    }
+    .hero .btn {
+      background: var(--lime);
+      color: var(--text);
+      border-color: var(--lime);
+    }
+    .hero .btn + .btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .hero :focus-visible { outline-color: var(--lime); }
+
+    .panel { border-top: 5px solid var(--accent, var(--blue)); }
+    #results  { --accent: var(--blue);   --tint: var(--blue-bg);   --line: var(--blue-line); }
+    #homework { --accent: var(--green);  --tint: var(--green-bg);  --line: var(--green-line); background: linear-gradient(180deg, var(--green-bg), #FFFFFF 240px); }
+    #repomix  { --accent: var(--purple); --tint: var(--purple-bg); --line: var(--purple-line); }
+    #prompts  { --accent: var(--blue);   --tint: var(--blue-bg);   --line: var(--blue-line); }
+    #tools    { --accent: var(--amber);  --tint: var(--amber-bg);  --line: var(--amber-line); }
+    #creative { --accent: var(--rose);   --tint: var(--rose-bg);   --line: var(--rose-line); }
+
+    .tone-blue   { --accent: var(--blue);   --tint: var(--blue-bg);   --line: var(--blue-line); }
+    .tone-green  { --accent: var(--green);  --tint: var(--green-bg);  --line: var(--green-line); }
+    .tone-purple { --accent: var(--purple); --tint: var(--purple-bg); --line: var(--purple-line); }
+    .tone-amber  { --accent: var(--amber);  --tint: var(--amber-bg);  --line: var(--amber-line); }
+    .tone-rose   { --accent: var(--rose);   --tint: var(--rose-bg);   --line: var(--rose-line); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .flow-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .card, .notice, .flow-step {
+      border: 1px solid var(--line, var(--border));
+      border-left: 4px solid var(--accent, var(--blue));
+      border-radius: 15px;
+      padding: 18px;
+      background: var(--tint, var(--bg));
+      min-width: 0;
+    }
+    .card h3, .flow-step b { color: var(--accent, var(--blue)); }
+    .flow-step b {
+      display: block;
+      font: 700 12.5px/1.4 "JetBrains Mono", ui-monospace, monospace;
+      margin-bottom: 6px;
+    }
+    .notice {
+      border-left-width: 5px;
+      margin-top: 16px;
+    }
+    .notice strong { color: var(--accent, var(--blue)); }
+
+    .card .btn.secondary {
+      border-color: var(--line, var(--border));
+      color: var(--accent, var(--blue));
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* Checklist */
+    .progress-bar-box {
+      padding: 12px 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--green-line);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    #progress-text { color: var(--green); }
+    progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--green);
+      margin-top: 8px;
+    }
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0;
+      display: grid;
+      gap: 10px;
+      counter-reset: step;
+    }
+    .steps li {
+      counter-increment: step;
+      border: 1px solid var(--line, var(--border));
+      border-left: 4px solid var(--accent, var(--blue));
+      background: var(--tint, var(--bg));
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .steps input {
+      width: 22px;
+      height: 22px;
+      margin: 3px 0 0;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .steps label {
+      display: block;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .steps label::before {
+      content: counter(step, decimal-leading-zero) " · ";
+      color: var(--accent, var(--blue));
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+    .steps p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .steps li:has(input:checked) {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+    .steps li:has(input:checked) label::before { color: var(--green); }
+
+    code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    code {
+      overflow-wrap: anywhere;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--dark);
+      color: #F8FAFC;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      margin: 10px 0 0;
+    }
+    pre code { background: transparent; padding: 0; font-size: inherit; }
+
+    #prompts .card { display: flex; flex-direction: column; }
+    #prompts pre { flex: 1; }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line, var(--border));
+      font: 700 12px/1.2 "JetBrains Mono", ui-monospace, monospace;
+      color: var(--accent, var(--blue));
+    }
+
+    ul, ol { padding-left: 22px; margin: 8px 0 0; }
+    li + li { margin-top: 6px; }
+
+    .status {
+      min-height: 1.5em;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .flow-4, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 24px, 1280px); }
+    }
+  </style>
+</head>
+<body data-kv-page="sprint5">
+
+  <div id="kv-header-mount"></div>
+
+  <main class="wrap" id="kv-main">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div>
+        <span class="tag">Спринт 05 · Созвон 01 декабря 2026</span>
+        <h1>Переезд на <span>Godot 4</span>, MCP и экономия токенов</h1>
+        <p class="muted">
+          Собрали все прототипы команды в <code>master</code>, переходим с браузерного MVP на полноценный движок Godot 4,
+          учимся управлять игрой через Godot MCP и экономить токены в разы с помощью Repomix и схемы «Архитектор → Исполнитель».
+        </p>
+        <div class="actions">
+          <a class="btn" href="#homework">Перейти к ДЗ (6 шагов)</a>
+          <a class="btn" href="#repomix">Схема экономии токенов</a>
+        </div>
+      </div>
+
+      <aside>
+        <div class="big">Godot 4</div>
+        <h3>Новый этап разработки</h3>
+        <p class="muted">
+          Устанавливаем движок и Godot MCP, подтягиваем общий прототип в личную ветку и добавляем свою уникальную фичу до следующего вторника.
+        </p>
+        <div class="tag">Интрига: коммитим локально, мержим на созвоне</div>
+      </aside>
+    </section>
+
+    <!-- 1. RESULTS -->
+    <section class="panel" id="results">
+      <div class="eyebrow">01 · Итоги созвона 01.12.2026</div>
+      <h2>Что разобрали и какие решения приняли</h2>
+      <p class="muted">На встрече посмотрели свежие наработки участников, объединили прототипы и выбрали технологический вектор на декабрь.</p>
+
+      <div class="grid">
+        <article class="card tone-blue">
+          <h3>Смотр прототипов и сборка в <code>mvp/</code></h3>
+          <p>
+            Протестировали прототип Надежды Мосуновой (управление стрелочками, сбор кукурузы, враги, которые воруют урожай)
+            и порт Данилы Анисимова на движке Godot. Все три версии (<code>mvp/bormotoon</code>, <code>mvp/godot</code>, <code>mvp/mosunova</code>)
+            собраны в единую ветку <code>master</code>.
+          </p>
+        </article>
+
+        <article class="card tone-green">
+          <h3>Переходим на движок Godot 4</h3>
+          <p>
+            Godot сложнее браузерного HTML5 — а значит, интереснее и ближе к реальному геймдеву.
+            Открываются <code>TileMapLayer</code>, шейдеры, 2D/3D-ассеты, экспорт под Android и управление движком через MCP прямо из Kilo Code.
+          </p>
+        </article>
+
+        <article class="card tone-purple">
+          <h3>Единый сюжет и план сборки</h3>
+          <p>
+            На основе всех прототипов и заметок собран сводный документ <code>СЮЖЕТ.md</code> и подробный пошаговый план
+            <code>GODOT_TODO.md</code> для сборки единой модульной версии в папке <code>godot_game/</code>.
+          </p>
+        </article>
+
+        <article class="card tone-amber">
+          <h3>Почему не Яндекс Игры и не VK Игры?</h3>
+          <p>
+            На массовых веб-площадках огромная конкуренция: без серьёзного бюджета на рекламу и маркетинг инди-проекты мгновенно тонут.
+            Наша цель сейчас — реальный опыт, сильная архитектура и собственная мультиплатформенная игра.
+          </p>
+        </article>
+      </div>
+
+      <div class="notice tone-blue">
+        <strong>Проверка через Godot MCP:</strong> на созвоне подключили open-source MCP-сервер для Godot прямо через Kilo Code.
+        Полезный нюанс: агент сначала запустил проект в <code>headless</code>-режиме (без окна — быстро проверил на ошибки),
+        а по второй команде открыл полноценное окно игры.
+      </div>
+    </section>
+
+    <!-- 2. HOMEWORK -->
+    <section class="panel" id="homework">
+      <div class="eyebrow">02 · Домашнее задание до следующего вторника</div>
+      <h2>Шесть шагов спринта 05</h2>
+      <p class="muted">Отмечайте выполненные пункты — прогресс сохраняется локально в браузере и отображается в Хабе студии.</p>
+
+      <div class="progress-bar-box">
+        <div class="row">
+          <strong id="progress-text" aria-live="polite">Выполнено 0 из 6</strong>
+          <button type="button" class="btn secondary" id="reset-checklist">Сбросить отметки</button>
+        </div>
+        <progress id="progress" max="6" value="0" aria-label="Прогресс домашнего задания Спринта 5"></progress>
+      </div>
+
+      <ol class="steps">
+        <li class="tone-blue">
+          <input type="checkbox" id="s5-hw1">
+          <div>
+            <label for="s5-hw1">Дождаться коммита руководителя в <code>master</code> и подтянуть обновления.</label>
+            <p>Когда в <code>master</code> появится собранный <code>godot_game/</code> и обновлённый <code>docs/</code>, сделать <code>git fetch</code> и подтянуть <code>master</code> в свою личную ветку.</p>
+          </div>
+        </li>
+        <li class="tone-blue">
+          <input type="checkbox" id="s5-hw2">
+          <div>
+            <label for="s5-hw2">Установить движок Godot 4 (4.4+).</label>
+            <p>Скачать официальную сборку с <a href="https://godotengine.org/download/" target="_blank" rel="noopener noreferrer">godotengine.org</a> — он лёгкий, бесплатный и не требует мощного ПК. Открыть <code>godot_game/project.godot</code>.</p>
+          </div>
+        </li>
+        <li class="tone-purple">
+          <input type="checkbox" id="s5-hw3">
+          <div>
+            <label for="s5-hw3">Подключить Godot MCP в Kilo Code.</label>
+            <p>Попросить агента установить самый популярный open-source MCP-сервер для Godot и проверить запуск игры в обычном режиме.</p>
+          </div>
+        </li>
+        <li class="tone-rose">
+          <input type="checkbox" id="s5-hw4">
+          <div>
+            <label for="s5-hw4">Привнести в игру что-то своё в личной ветке.</label>
+            <p>Музыку, звуки, спрайты героев, новую механику, квест, скины или баланс — всё, что интересно именно вам! Работайте только в своей ветке с фамилией.</p>
+          </div>
+        </li>
+        <li class="tone-amber">
+          <input type="checkbox" id="s5-hw5">
+          <div>
+            <label for="s5-hw5">Сделать осмысленные локальные коммиты (режим интриги).</label>
+            <p>Коммитьте шаги локально в течение недели (Git сохранит точные даты). Чтобы сохранить интригу и не подглядывать друг у друга, <code>git push</code> можно сделать прямо перед следующим созвоном!</p>
+          </div>
+        </li>
+        <li class="tone-green">
+          <input type="checkbox" id="s5-hw6">
+          <div>
+            <label for="s5-hw6">Подготовиться к сравнению веток и <code>git merge</code> на встрече.</label>
+            <p>Убедитесь, что игра запускается без ошибок. На следующем созвоне сравним все ветки через ИИ-агента и объединим лучшие идеи в <code>master</code>.</p>
+          </div>
+        </li>
+      </ol>
+
+      <p id="checklist-status" class="status" role="status"></p>
+    </section>
+
+    <!-- 3. REPOMIX & TOKEN ECONOMY -->
+    <section class="panel" id="repomix">
+      <div class="eyebrow">03 · Главный технический лайфхак</div>
+      <h2>Экономия токенов: Repomix + «Архитектор / Исполнитель»</h2>
+      <p class="muted">
+        Лимиты токенов в веб-чате (Gemini / ChatGPT) и в IDE-агенте (Kilo Code) — это <strong>разные пулы</strong>.
+        Мы используем мощную модель в чате только 2 раза — для проектирования плана, а всю рутину отдаём бесплатной модели в IDE.
+      </p>
+
+      <div class="flow-4" aria-label="Схема работы с Repomix">
+        <div class="flow-step tone-blue">
+          <b>ШАГ 01 · Упаковка</b>
+          Запускаем <code>repomix --compress</code>. Весь репозиторий сжимается в один Markdown-файл с деревом файлов и подсчётом токенов.
+        </div>
+        <div class="flow-step tone-purple">
+          <b>ШАГ 02 · Архитектор (Чат)</b>
+          Кидаем файл в чистый чат мощной модели (окно 1M токенов). Просим подробный <code>TODO.md</code> с примерами кода и архитектурой.
+        </div>
+        <div class="flow-step tone-amber">
+          <b>ШАГ 03 · Goal-промпт (EN)</b>
+          Вторым запросом просим оптимизированный <strong>Goal-промпт на английском</strong> для Kilo Code, чтобы агент закрывал пункты из <code>TODO.md</code>.
+        </div>
+        <div class="flow-step tone-green">
+          <b>ШАГ 04 · Исполнитель (IDE)</b>
+          Открываем <strong>новый пустой чат</strong> в Kilo Code, сверяем имя файла <code>GODOT_TODO.md</code> и запускаем бесплатную модель.
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card tone-rose">
+          <h3><code>.gitignore</code> vs <code>.repomixignore</code></h3>
+          <ul>
+            <li><strong><code>.gitignore</code></strong> — безопасность репозитория. Никогда не пушьте <code>.env</code>, пароли, API-ключи и секреты даже в приватный реп!</li>
+            <li><strong><code>.repomixignore</code></strong> — экономия контекста. Исключаем тяжёлые картинки, шрифты, бинарники, сторонние зависимости и кэши, чтобы влезть в <strong>500–700k токенов</strong> (оставляя запас под ответ в окне 1M).</li>
+          </ul>
+        </article>
+
+        <article class="card tone-purple">
+          <h3>4 золотых правила экономии токенов</h3>
+          <ul>
+            <li><strong>Не кормите Repomix агенту внутри репа</strong> — он прочитает те же файлы дважды и впустую сожжёт контекст.</li>
+            <li><strong>Новая задача = новый чат.</strong> Не тащите старую переписку и не держите открытым сам <code>TODO.md</code> во вкладках, чтобы IDE не подмешивала лишний контекст.</li>
+            <li><strong>Штраф за русский язык:</strong> английские промпты тратят в <strong>2–3 раза меньше токенов</strong> (в Claude — до 5×) и дают более точный код.</li>
+            <li><strong>Сверяйте имя файла:</strong> если в промпте написано <code>GODOT_TODO.md</code>, переименуйте скачанный файл точно так же.</li>
+          </ul>
+          <div class="stat-pills">
+            <span class="stat-pill">EN экономия: 2–3×</span>
+            <span class="stat-pill">Цель Repomix: ≤ 700k токенов</span>
+            <span class="stat-pill">2 запроса в топ-модель</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. PROMPTS & COMMANDS -->
+    <section class="panel" id="prompts">
+      <div class="eyebrow">04 · Практикум · готовые команды и промпты</div>
+      <h2>Что скопировать и запустить</h2>
+      <p class="muted">Нажимайте «Копировать» и подставляйте свою фамилию латиницей вместо <code>ivanov</code>.</p>
+
+      <div class="grid">
+        <article class="card tone-blue">
+          <div class="row">
+            <h3>01 · Установка Godot MCP в Kilo Code</h3>
+            <button type="button" class="btn secondary copy" data-copy="p-mcp">Копировать</button>
+          </div>
+          <pre id="p-mcp">Установи самый популярный open-source MCP-сервер для Godot 4 с GitHub и подключи его к моей конфигурации Kilo Code.
+Проверь, установлен ли у меня движок Godot, и покажи путь к исполняемому файлу. Если Godot не найден, подскажи, куда его установить.</pre>
+        </article>
+
+        <article class="card tone-green">
+          <div class="row">
+            <h3>02 · Проверка игры (headless + окно)</h3>
+            <button type="button" class="btn secondary copy" data-copy="p-run">Копировать</button>
+          </div>
+          <pre id="p-run">Запусти проект в папке godot_game/ сначала в headless-режиме для проверки на ошибки скриптов и сцен.
+Если ошибок нет — запусти игру в обычном графическом режиме, чтобы я мог поиграть в окне.</pre>
+        </article>
+
+        <article class="card tone-purple">
+          <div class="row">
+            <h3>03 · Упаковка репозитория через Repomix</h3>
+            <button type="button" class="btn secondary copy" data-copy="p-repomix">Копировать</button>
+          </div>
+          <pre id="p-repomix"># Вариант 1: через сайт — repomix.com (формат Markdown)
+# Вариант 2: локально через CLI (удобно для крупных проектов)
+npx repomix --compress --style markdown -o repomix-output.md</pre>
+        </article>
+
+        <article class="card tone-amber">
+          <div class="row">
+            <h3>04 · Запрос «Архитектору» (в веб-чате)</h3>
+            <button type="button" class="btn secondary copy" data-copy="p-arch">Копировать</button>
+          </div>
+          <pre id="p-arch">Проанализируй приложенный файл repomix. На основе сюжета и документации составь максимально подробный план реализации в виде файла GODOT_TODO.md (с примерами кода, структурой сцен и чекбоксами [ ]).
+Затем вторым сообщением напиши оптимизированный Goal-промпт на английском языке для агента Kilo Code, чтобы он шаг за шагом выполнил все пункты и отмечал их [x].</pre>
+        </article>
+
+        <article class="card tone-rose">
+          <div class="row">
+            <h3>05 · Подтянуть свежий master в свою ветку</h3>
+            <button type="button" class="btn secondary copy" data-copy="p-sync">Копировать</button>
+          </div>
+          <pre id="p-sync">Проверь git status. Переключись на мою личную ветку ivanov (замени на свою фамилию).
+Сделай git fetch origin и аккуратно подтяни обновления из origin/master в мою ветку. Не делай force push и не изменяй ветку master. Если возникнут конфликты — остановись и объясни их.</pre>
+        </article>
+
+        <article class="card tone-blue">
+          <div class="row">
+            <h3>06 · Быстрая самопроверка перед созвоном</h3>
+            <button type="button" class="btn secondary copy" data-copy="p-check">Копировать</button>
+          </div>
+          <pre id="p-check">git branch --show-current
+git status
+git log -n 5 --oneline --date=short --pretty=format:"%h %ad %s"</pre>
+        </article>
+      </div>
+
+      <p id="copy-status" class="status" role="status"></p>
+    </section>
+
+    <!-- 5. TOOLS & DISCOVERIES -->
+    <section class="panel" id="tools">
+      <div class="eyebrow">05 · Инструменты и находки созвона</div>
+      <h2>Что ещё упоминали на встрече</h2>
+      <div class="grid-3">
+        <article class="card tone-blue">
+          <h3>Godot 4 + Godot MCP</h3>
+          <p>Лёгкий open-source движок (2D/3D, GDScript 2.0) и MCP-мост, через который ИИ-агент видит дерево сцен, запускает тесты и проверяет ошибки.</p>
+          <p><a href="https://godotengine.org/" target="_blank" rel="noopener noreferrer">godotengine.org ↗</a></p>
+        </article>
+
+        <article class="card tone-purple">
+          <h3>Repomix</h3>
+          <p>Упаковщик репозитория в один AI-friendly файл с деревом каталогов, сжатием и точным подсчётом токенов по самым «тяжёлым» файлам.</p>
+          <p><a href="https://repomix.com/" target="_blank" rel="noopener noreferrer">repomix.com ↗</a></p>
+        </article>
+
+        <article class="card tone-green">
+          <h3>Бесплатные модели в Kilo Code</h3>
+          <p>Для исполнения готового <code>TODO.md</code> отлично подходят бесплатные модели (например, NVIDIA Nemotron Ultra и др.) — иногда медленнее из-за очереди, но качественно и без траты бюджета.</p>
+        </article>
+
+        <article class="card tone-amber">
+          <h3>Chat on Steroids (эксперимент)</h3>
+          <p>Утилита с GitHub, превращающая веб-чат в агентский цикл. Работает медленно (крупный апдейт может идти 10–11 часов за ночь), зато без расхода API-токенов.</p>
+        </article>
+
+        <article class="card tone-rose">
+          <h3>Self-hosting и OpenWrt + podkop</h3>
+          <p>Обсудили пользу собственного домашнего сервера (сайт продолжает работать даже при сбоях облаков) и роутера с прошивкой OpenWrt + утилитой <code>podkop</code> (sing-box) для точечной маршрутизации.</p>
+        </article>
+
+        <article class="card tone-blue">
+          <h3>Игровой английский</h3>
+          <p>Читать рассуждения агента (Thought / Reasoning) и писать промпты на английском — лучший тренажёр технического английского + экономия токенов.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. CREATIVE CHALLENGE & MERGE INTRIGUE -->
+    <section class="panel" id="creative">
+      <div class="eyebrow">06 · Творческий челлендж недели</div>
+      <h2>Сделай ветку, которая удивит всю студию</h2>
+      <p class="muted">
+        Теперь, когда базовый каркас игры на Godot 4 готов, задача каждого — привнести в своей ветке всё, что кажется крутым лично вам.
+        А через неделю устроим боевую практику <code>git merge</code>!
+      </p>
+
+      <div class="grid">
+        <article class="card tone-rose">
+          <h3>Что можно добавить в свою ветку?</h3>
+          <ul>
+            <li><strong>Звук и музыка:</strong> фоновый кибер-эмбиент, звуки сбора урожая, атак багов и починки терминалов.</li>
+            <li><strong>Графика и персонажи:</strong> собственные пиксель-арт спрайты андроида, дронов, багов, новые скины и анимации.</li>
+            <li><strong>Механики и квесты:</strong> новые виды багов, улучшения фермы, мини-игры в терминалах, секретные NPC или диалоги.</li>
+            <li><strong>Шуточные пасхалки:</strong> (как шутили на созвоне — хоть «подписку и донаты» внутри игрового магазина за кредиты 😄).</li>
+          </ul>
+        </article>
+
+        <article class="card tone-green">
+          <h3>Как работает «интрига» до вторника</h3>
+          <ol>
+            <li>Работаете в своей личной ветке (<code>фамилия</code>) и делаете регулярные локальные коммиты — Git честно запишет дату каждого шага.</li>
+            <li>Если хотите сохранить сюрприз и не подглядывать друг у друга, придержите <code>git push</code> до самого начала созвона.</li>
+            <li>На встрече все одновременно пушат ветки. Мы запускаем ИИ-агента, сравниваем идеи между ветками и разбираем, как красиво смёржить лучшие фичи в общий <code>master</code>.</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="notice tone-purple">
+        <strong>Совет по креативу со встречи:</strong> не бойтесь безумных идей — придумайте механику, обсудите её с агентом, проверьте в Godot и оставьте то, что реально делает геймплей веселее.
+      </div>
+    </section>
+
+  </main>
+
+  <div id="kv-footer-mount"></div>
+
+  <script src="assets/site-shell.js"></script>
+  <script>
+    "use strict";
+    (function () {
+      var checks = Array.from(document.querySelectorAll(".steps input"));
+      var key = "kernel-valley-sprint5-homework-v1";
+      var progressEl = document.getElementById("progress");
+      var progressText = document.getElementById("progress-text");
+      var checklistStatus = document.getElementById("checklist-status");
+
+      function updateProgress(save) {
+        var count = checks.filter(function (c) { return c.checked; }).length;
+        progressEl.value = count;
+        progressText.textContent = "Выполнено " + count + " из " + checks.length;
+        checklistStatus.textContent = count === checks.length
+          ? "Отлично! Все 6 шагов отмечены — можно выходить на созвон и мержить ветку."
+          : "";
+        if (save) {
+          try {
+            localStorage.setItem(key, JSON.stringify(checks.map(function (c) { return c.checked; })));
+          } catch (e) {
+            checklistStatus.textContent += " Локальное сохранение недоступно.";
+          }
+        }
+      }
+
+      try {
+        var saved = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(saved)) {
+          checks.forEach(function (c, i) { c.checked = saved[i] === true; });
+        }
+      } catch (e) {}
+
+      checks.forEach(function (c) {
+        c.addEventListener("change", function () { updateProgress(true); });
+      });
+
+      document.getElementById("reset-checklist").addEventListener("click", function () {
+        checks.forEach(function (c) { c.checked = false; });
+        updateProgress(true);
+      });
+
+      updateProgress(false);
+
+      document.querySelectorAll(".copy").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var source = document.getElementById(btn.dataset.copy);
+          var status = document.getElementById("copy-status");
+          var prevLabel = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(source.textContent);
+            btn.textContent = "Скопировано ✓";
+            status.textContent = "Текст скопирован в буфер обмена.";
+            setTimeout(function () { btn.textContent = prevLabel; }, 1600);
+          } catch (e) {
+            var range = document.createRange();
+            range.selectNodeContents(source);
+            var sel = window.getSelection();
+            if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+            status.textContent = "Автокопирование недоступно — текст выделен, нажмите Ctrl+C / Cmd+C.";
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
