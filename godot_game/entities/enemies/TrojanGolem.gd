@@ -1,11 +1,20 @@
-extends EnemyBase
+extends "res://entities/enemies/EnemyBase.gd"
 class_name TrojanGolem
+
+var _building_target: Node2D = null
 
 func _ready() -> void:
 	super._ready()
 	# Trojans are tanks that break walls and conveyors
 	state = "patrol"
 	size = 28.0
+	body_color = Color("b45309")
+	_update_visual()
+
+func _exit_tree() -> void:
+	if _building_target != null and is_instance_valid(_building_target):
+		_building_target.queue_free()
+		_building_target = null
 
 func _update_target(player: Node2D, dist_to_player: float) -> void:
 	# Look for buildings to destroy
@@ -18,7 +27,7 @@ func _update_target(player: Node2D, dist_to_player: float) -> void:
 		return
 	
 	# Chase player if close
-	if dist_to_player <= detection_range:
+	if dist_to_player <= detection_range * 32.0:
 		target = player
 		target_position = player.global_position
 		state = "chase"
@@ -28,7 +37,7 @@ func _update_target(player: Node2D, dist_to_player: float) -> void:
 
 func _find_building_target() -> Node2D:
 	var world = get_parent()
-	if world == null:
+	if world == null or world.get("world_grid") == null:
 		return null
 	
 	# Check conveyor nodes and buildings
@@ -40,15 +49,16 @@ func _find_building_target() -> Node2D:
 			if node["type"] in ["belt", "factory"]:
 				var parts = key.split(",")
 				var cell = Vector2i(int(parts[0]), int(parts[1]))
-				var pos = WorldGrid.cell_to_world(cell)
+				var pos = world.world_grid.cell_to_world(cell)
 				
-				var target_node = Node2D.new()
-				target_node.global_position = pos
-				target_node.name = "BuildingTarget"
-				target_node.set_meta("cell", cell)
-				target_node.set_meta("node_type", node["type"])
-				world.add_child(target_node)
-				return target_node
+				if _building_target == null or not is_instance_valid(_building_target):
+					_building_target = Node2D.new()
+					_building_target.name = "BuildingTarget"
+					world.add_child(_building_target)
+				_building_target.global_position = pos
+				_building_target.set_meta("cell", cell)
+				_building_target.set_meta("node_type", node["type"])
+				return _building_target
 	
 	return null
 
@@ -96,14 +106,17 @@ func _Damage_nearby_structures() -> void:
 	
 	var radius = 3.0 * 32
 	var space_state = get_world_2d().direct_space_state
-	var query = PhysicsShapeQueryParameters2D.create(CircleShape2D.new(), global_position)
+	var shape = CircleShape2D.new()
+	shape.radius = radius
+	var query = PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, global_position)
 	query.collision_mask = 1 << 3  # Building layer
-	query.shape.radius = radius
 	
 	var collisions = space_state.intersect_shape(query)
 	for collision in collisions:
-		var body = collision.get_collider()
-		if body.has_method("take_damage"):
+		var body = collision.get("collider")
+		if body != null and body.has_method("take_damage"):
 			body.take_damage(damage * 2.0, global_position)
 
 func _on_core_damaged() -> void:

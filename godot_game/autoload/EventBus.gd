@@ -44,3 +44,7 @@ signal quest_completed(quest_id: String, rewards: Dictionary)
 signal llm_request_sent(npc_id: String, prompt: String)
 signal llm_reply_received(npc_id: String, reply: String)
 signal llm_fallback_used(npc_id: String)
+
+## Audio
+signal music_changed(track_name: String)
+signal volume_changed(bus: String, volume_db: float)

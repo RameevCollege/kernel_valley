@@ -6,7 +6,17 @@ class_name LandModal
 
 func _ready() -> void:
 	title_label.text = "ЗЕМЕЛЬНЫЕ УЧАСТКИ"
+	close_requested.connect(_close_modal)
 	_populate()
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_close_modal()
+		get_viewport().set_input_as_handled()
+
+func _close_modal() -> void:
+	hide()
+	queue_free()
 
 func _populate() -> void:
 	for child in content_vbox.get_children():
@@ -28,7 +38,7 @@ func _populate() -> void:
 			btn.disabled = true
 		content_vbox.add_child(btn)
 	
-	var close_btn = _create_button("Назад", func(): hide())
+	var close_btn = _create_button("Закрыть", _close_modal)
 	content_vbox.add_child(close_btn)
 
 func _buy_plot(id: int) -> void:

@@ -8,7 +8,7 @@ signal reply_received(npc_id: String, text: String)
 @export var timeout_sec: float = 8.0
 
 var _http: HTTPRequest
-var _pending_requests: Dictionary = {}
+var _current_npc_id: String = ""
 
 const FALLBACKS: Dictionary = {
 	"junior": [
@@ -42,11 +42,17 @@ const SYSTEM_PROMPTS: Dictionary = {
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
-	_http.timeout = int(timeout_sec)
-	_http.connect("request_completed", _on_request_completed)
+	_http.timeout = timeout_sec
+	_http.request_completed.connect(_on_request_completed)
 	add_child(_http)
 
 func ask_npc(npc_id: String, user_message: String) -> void:
+	if _http == null or not is_inside_tree():
+		_emit_fallback(npc_id)
+		return
+	if _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		_http.cancel_request()
+
 	var system_prompt = SYSTEM_PROMPTS.get(npc_id, "Ты — NPC в кибер-деревне. Отвечай на русском.")
 	
 	var body = {
@@ -63,21 +69,28 @@ func ask_npc(npc_id: String, user_message: String) -> void:
 	var headers = ["Content-Type: application/json"]
 	var request_json = JSON.stringify(body)
 	
-	var request_id = _http.request(endpoint_url, headers, HTTPClient.METHOD_POST, request_json)
-	if request_id != OK:
+	_current_npc_id = npc_id
+	var err = _http.request(endpoint_url, headers, HTTPClient.METHOD_POST, request_json)
+	if err != OK:
+		_current_npc_id = ""
 		_emit_fallback(npc_id)
 		return
-	
-	_pending_requests[request_id] = npc_id
 
-func _on_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
-	var npc_id = _pending_requests.get(result, "")
-	_pending_requests.erase(result)
+func _on_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var npc_id = _current_npc_id
+	_current_npc_id = ""
 	
 	if npc_id.is_empty():
 		return
 	
-	if response_code != 200:
+	if npc_id == "__connection_test__":
+		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+			EventBus.notification_requested.emit("LLM подключена", false)
+		else:
+			EventBus.notification_requested.emit("LLM недоступна, используется офлайн-режим", true)
+		return
+	
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
 		_emit_fallback(npc_id)
 		return
 	
@@ -92,6 +105,7 @@ func _on_request_completed(result: int, response_code: int, headers: PackedStrin
 				var content = str(message["content"]).strip_edges()
 				if content != "":
 					reply_received.emit(npc_id, content)
+					EventBus.llm_reply_received.emit(npc_id, content)
 					return
 	
 	_emit_fallback(npc_id)
@@ -111,9 +125,15 @@ func set_model(model: String) -> void:
 func set_timeout(seconds: float) -> void:
 	timeout_sec = seconds
 	if _http:
-		_http.timeout = int(seconds)
+		_http.timeout = seconds
 
 func test_connection() -> void:
+	if _http == null or not is_inside_tree():
+		EventBus.notification_requested.emit("Не удалось отправить тестовый запрос", true)
+		return
+	if _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		_http.cancel_request()
+
 	var body = {
 		"model": model_name,
 		"messages": [{"role": "user", "content": "ping"}],
@@ -123,9 +143,9 @@ func test_connection() -> void:
 	var headers = ["Content-Type: application/json"]
 	var request_json = JSON.stringify(body)
 	
-	var request_id = _http.request(endpoint_url, headers, HTTPClient.METHOD_POST, request_json)
-	if request_id != OK:
+	_current_npc_id = "__connection_test__"
+	var err = _http.request(endpoint_url, headers, HTTPClient.METHOD_POST, request_json)
+	if err != OK:
+		_current_npc_id = ""
 		EventBus.notification_requested.emit("Не удалось отправить тестовый запрос", true)
 		return
-	
-	_pending_requests[request_id] = "__connection_test__"

@@ -35,17 +35,25 @@ func _step_belts() -> void:
 			continue
 		
 		var item_type = node["item"]
-		if item_type == ItemType.NONE or moved.has(key):
-			continue
-		
 		var parts = key.split(",")
 		var cell = Vector2i(int(parts[0]), int(parts[1]))
+		
+		# Auto-harvest ripe crops adjacent to idle belts
+		if item_type == ItemType.NONE:
+			if harvest_crop_at(cell):
+				continue
+			continue
+		
+		if moved.has(key):
+			continue
+		
 		var next_cell = cell + node["dir"]
 		var next_key = "%d,%d" % [next_cell.x, next_cell.y]
 		
 		if not conveyor_nodes.has(next_key):
 			# Check if it's bunker
-			if next_cell == _world.bunker_position and item_type == ItemType.CORN:
+			var world_grid: Variant = _world.get("world_grid") if _world != null else null
+			if world_grid != null and next_cell == world_grid.bunker_position and item_type == ItemType.CORN:
 				GameState.add_corn(1)
 				node["item"] = ItemType.NONE
 				moved[key] = true
@@ -75,6 +83,10 @@ func _step_factories() -> void:
 		var node = conveyor_nodes[key]
 		if node["type"] != "factory":
 			continue
+		
+		# Sync recipe from GameState (set via UI / saved games)
+		if GameState.factory_recipes.has(key):
+			node["recipe"] = GameState.factory_recipes[key]
 		
 		var recipe = node.get("recipe", 0)
 		var input_needed = 2
@@ -114,7 +126,7 @@ func _step_factories() -> void:
 				
 				# Find output direction (first belt connected to factory output)
 				var output_cell = _find_factory_output(cell)
-				if output_cell != null:
+				if output_cell != Vector2i(-1, -1):
 					var out_key = "%d,%d" % [output_cell.x, output_cell.y]
 					if conveyor_nodes.has(out_key) and conveyor_nodes[out_key]["type"] == "belt":
 						if conveyor_nodes[out_key]["item"] == ItemType.NONE:
@@ -155,6 +167,14 @@ func _step_turrets() -> void:
 		if node["type"] != "turret":
 			continue
 		
+		# Fire cooldown (1.0 second between shots)
+		var fire_cooldown = 1.0
+		var timer = node.get("timer", 0.0) + TICK_RATE
+		if timer < fire_cooldown:
+			node["timer"] = timer
+			continue
+		node["timer"] = 0.0
+		
 		# Check for ammo buffer
 		var ammo = node.get("ammo_buffer", 0)
 		var has_ammo = ammo > 0
@@ -169,29 +189,47 @@ func _step_turrets() -> void:
 		
 		# Attack nearest
 		var target = enemies[0]
-		var damage = 2.0
+		var damage = 1.0  # Weak autonomous laser
+		var fired = false
 		if has_ammo:
 			damage = 4.0  # Double damage with ammo
 			node["ammo_buffer"] = ammo - 1
+			fired = true
+		else:
+			fired = true
 		
-		if target.has_method("take_damage"):
+		if fired and target.has_method("take_damage"):
 			target.take_damage(damage, turret_pos)
+			_spawn_turret_beam(turret_pos, target.global_position, has_ammo)
 			AudioManager.play_sfx(AudioManager.SfxType.SHOOT, 0.8)
-		
-		EventBus.notification_requested.emit("Турель атакует!", false)
+			EventBus.notification_requested.emit("Турель атакует!", false)
+
+func _spawn_turret_beam(from_pos: Vector2, to_pos: Vector2, buffed: bool) -> void:
+	var parent_node: Node = _world if _world != null else get_parent()
+	if parent_node == null or not parent_node.is_inside_tree():
+		return
+	var line := Line2D.new()
+	line.points = PackedVector2Array([from_pos, to_pos])
+	line.width = 3.0 if buffed else 1.5
+	line.default_color = Color("f3449a") if buffed else Color("75eff6")
+	line.z_index = 5
+	parent_node.add_child(line)
+	var tween := line.create_tween()
+	tween.tween_property(line, "modulate:a", 0.0, 0.12)
+	tween.tween_callback(line.queue_free)
 
 func _get_enemies_in_range(position: Vector2, range: float) -> Array[Node2D]:
-	var enemies = []
+	var enemies: Array[Node2D] = []
 	
 	# Use world's space state if available
-	var space_state = null
-	if _world != null:
+	var space_state: PhysicsDirectSpaceState2D = null
+	if _world is Node2D and _world.is_inside_tree():
 		space_state = _world.get_world_2d().direct_space_state
-	else:
+	elif is_inside_tree():
 		space_state = get_tree().get_root().get_world_2d().direct_space_state
 	
 	if space_state == null:
-		return []
+		return enemies
 	
 	var query = PhysicsShapeQueryParameters2D.new()
 	query.collision_mask = 1 << 2  # Enemy layer
@@ -202,24 +240,46 @@ func _get_enemies_in_range(position: Vector2, range: float) -> Array[Node2D]:
 	
 	var collisions = space_state.intersect_shape(query)
 	for collision in collisions:
-		var body = collision.get_collider()
-		if body.is_in_group("enemy"):
+		var body: Variant = collision.get("collider")
+		if body is Node2D and body.is_in_group("enemy"):
 			enemies.append(body)
 	
 	# Sort by distance
-	enemies.sort_custom(func(a, b): return a.global_position.distance_to(position) < b.global_position.distance_to(position))
+	enemies.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.global_position.distance_squared_to(position) < b.global_position.distance_squared_to(position))
 	return enemies
 
 func add_item_to_belt(cell: Vector2i, item_type: ItemType) -> bool:
 	var key = "%d,%d" % [cell.x, cell.y]
 	if not GameState.conveyor_nodes.has(key):
-		return false
-	
+		# Register a new belt cell so automation picks it up
+		GameState.conveyor_nodes[key] = {
+			"type": "belt",
+			"dir": Vector2i.RIGHT,
+			"item": ItemType.NONE,
+		}
 	var node = GameState.conveyor_nodes[key]
-	if node["type"] != "belt" or node["item"] != ItemType.NONE:
+	if node["type"] != "belt":
+		return false
+	if item_type != ItemType.NONE and node["item"] != ItemType.NONE:
 		return false
 	
 	node["item"] = item_type
+	return true
+
+func rotate_belt(cell: Vector2i) -> bool:
+	var key = "%d,%d" % [cell.x, cell.y]
+	if not GameState.conveyor_nodes.has(key):
+		return false
+	var node = GameState.conveyor_nodes[key]
+	if node["type"] != "belt":
+		return false
+	var dirs = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+	var current_idx = dirs.find(node["dir"])
+	if current_idx < 0:
+		current_idx = 0
+	var next_idx = (current_idx + 1) % dirs.size()
+	node["dir"] = dirs[next_idx]
+	EventBus.conveyor_item_moved.emit(cell, cell, ItemType.NONE)
 	return true
 
 func harvest_crop_at(cell: Vector2i) -> bool:

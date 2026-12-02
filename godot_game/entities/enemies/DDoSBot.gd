@@ -1,4 +1,4 @@
-extends EnemyBase
+extends "res://entities/enemies/EnemyBase.gd"
 class_name DDoSBot
 
 func _ready() -> void:
@@ -28,8 +28,10 @@ func _attack() -> void:
 		# Random module damage
 		var modules = ["cpu", "gpu", "power"]
 		var module = modules[randi() % modules.size()]
-		_game_state.damage_module(module, 5.0)
-		_event_bus.notification_requested.emit("DDoS-атака: %s поврежден!" % module.to_upper(), true)
+		if _game_state != null:
+			_game_state.damage_module(module, 5.0)
+		if _event_bus != null:
+			_event_bus.notification_requested.emit("DDoS-атака: %s поврежден!" % module.to_upper(), true)
 
 func _on_shield_broken() -> void:
 	super._on_shield_broken()

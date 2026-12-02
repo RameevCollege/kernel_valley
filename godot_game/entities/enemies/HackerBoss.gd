@@ -1,4 +1,4 @@
-extends EnemyBase
+extends "res://entities/enemies/EnemyBase.gd"
 class_name HackerBoss
 
 var phase: int = 1
@@ -6,16 +6,42 @@ var minion_spawn_timer: float = 0.0
 var special_attack_timer: float = 0.0
 var teleport_cooldown: float = 0.0
 
+static var _zone_script: GDScript = null
+
+static func _get_zone_script() -> GDScript:
+	if _zone_script == null:
+		var s = GDScript.new()
+		s.source_code = """extends Area2D
+var duration: float = 5.0
+var timer: float = 0.0
+
+func _process(delta: float) -> void:
+	timer += delta
+	if timer >= duration:
+		queue_free()
+		return
+	var p = get_tree().get_first_node_in_group("player")
+	if p != null and overlaps_body(p) and p.has_method("take_damage"):
+		p.take_damage(3.0 * delta, global_position)
+"""
+		s.reload()
+		_zone_script = s
+	return _zone_script
+
 func _ready() -> void:
 	super._ready()
 	is_boss = true
 	size = 30.0
+	body_color = Color("f3449a")
 	phase = 1
 	minion_spawn_timer = 5.0
 	special_attack_timer = 8.0
 	teleport_cooldown = 10.0
+	_update_visual()
 
-func initialize(data: EnemyData, wave: int = 1, difficulty: int = 1) -> void:
+const EnemyDataClass = preload("res://data/definitions/EnemyData.gd")
+
+func initialize(data: Resource, wave: int = 1, difficulty: int = 1) -> void:
 	super.initialize(data, wave, difficulty)
 	
 	# Boss has extra HP
@@ -76,6 +102,7 @@ func _enter_phase_3() -> void:
 	speed *= 1.5
 	damage *= 1.5
 	minion_spawn_timer = 3.0
+	queue_redraw()
 	_audio_manager.play_sfx(_audio_manager.SfxType.ALARM, 1.2)
 
 func _update_target(player: Node2D, dist_to_player: float) -> void:
@@ -116,19 +143,18 @@ func _spawn_minions() -> void:
 		var minion_scene = load("res://entities/enemies/%s.tscn" % minion_type)
 		var minion = minion_scene.instantiate()
 		minion.global_position = spawn_pos
+		get_parent().add_child(minion)
 		
 		var wave = _game_state.wave
 		var difficulty = _game_state.difficulty
 		var enemy_data = _get_enemy_data(minion_type)
 		minion.initialize(enemy_data, wave, difficulty)
-		
-		get_parent().add_child(minion)
 	
 	_event_bus.notification_requested.emit("Хакер призывает миньонов!", true)
 	_audio_manager.play_sfx(_audio_manager.SfxType.ENEMY_DEATH, 0.8)
 
-func _get_enemy_data(type_name: String) -> EnemyData:
-	var data = EnemyData.new()
+func _get_enemy_data(type_name: String) -> Resource:
+	var data = EnemyDataClass.new()
 	match type_name:
 		"BugThief":
 			data.enemy_id = "thief"
@@ -202,16 +228,8 @@ func _code_injection() -> void:
 		zone.add_child(sprite)
 		
 		# Damage over time
-		var timer = 0.0
-		var duration = 5.0
-		zone.process_priority = 10
-		zone._process = func(delta):
-			timer += delta
-			if timer >= duration:
-				zone.queue_free()
-			var p = get_tree().get_first_node_in_group("player")
-			if p != null and zone.overlaps_body(p):
-				p.take_damage(3.0 * delta, zone.global_position)
+		zone.set_script(_get_zone_script())
+		zone.set("duration", 5.0)
 		
 		get_parent().add_child(zone)
 	
@@ -243,11 +261,13 @@ func _teleport() -> void:
 	var new_pos = player.global_position - to_player * 80.0
 	
 	# Ensure valid position
-	var cell = WorldGrid.world_to_cell(new_pos)
-	if WorldGrid.is_cell_owned(cell) and not WorldGrid.astar.is_point_solid(cell):
-		global_position = new_pos
-		_event_bus.notification_requested.emit("Хакер телепортируется!", false)
-		_audio_manager.play_sfx(_audio_manager.SfxType.ABILITY, 1.0)
+	var world = get_parent()
+	if world and world.get("world_grid"):
+		var cell = world.world_grid.world_to_cell(new_pos)
+		if world.world_grid.is_cell_owned(cell) and not world.world_grid.astar.is_point_solid(cell):
+			global_position = new_pos
+			_event_bus.notification_requested.emit("Хакер телепортируется!", false)
+			_audio_manager.play_sfx(_audio_manager.SfxType.ABILITY, 1.0)
 
 func die() -> void:
 	# Boss death - drop unique weapon

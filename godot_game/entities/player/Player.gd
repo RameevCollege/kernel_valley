@@ -1,10 +1,16 @@
 extends CharacterBody2D
 class_name Player
 
+const WeaponDataScript = preload("res://data/definitions/WeaponData.gd")
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var glitch_overlay: ColorRect = $GlitchOverlay
 @onready var weapon_pivot: Node2D = $WeaponPivot
+@onready var camera: Camera2D = get_node_or_null("Camera2D")
+
+static var _projectile_script: GDScript = null
+static var _fx_script: GDScript = null
 
 ## Movement
 var move_speed: float = 3.5
@@ -47,15 +53,37 @@ func _ready() -> void:
 	face_direction = GameState.player_face
 	invincibility = GameState.player_invincibility
 	
+	# Ensure world grid reference (World sets it after instancing)
+	if world_grid == null:
+		var parent = get_parent()
+		if parent != null:
+			world_grid = parent.get_node_or_null("WorldGrid")
+	
 	# Set initial position
 	global_position = GameState.player_position * GameState.TILE_SIZE
+	
+	# Ensure collision layers (Player = layer 2, collides with World + Enemy)
+	collision_layer = 1 << 1
+	collision_mask = (1 << 0) | (1 << 2)
+	
+	# Ensure Camera2D is active and smooth
+	if camera == null:
+		camera = Camera2D.new()
+		camera.name = "Camera2D"
+		add_child(camera)
+	camera.enabled = true
+	camera.zoom = Vector2(1.5, 1.5)
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 8.0
+	camera.make_current()
 	
 	# Add to player group
 	add_to_group("player")
 	
 	# Setup glitch shader
-	var mat = glitch_overlay.material as ShaderMaterial
-	mat.set_shader_parameter("glitch_strength", 0.0)
+	if glitch_overlay != null and glitch_overlay.material is ShaderMaterial:
+		var mat = glitch_overlay.material as ShaderMaterial
+		mat.set_shader_parameter("glitch_strength", 0.0)
 
 func _setup_animations() -> void:
 	# Create procedural animations since we don't have sprite sheets
@@ -101,6 +129,7 @@ func _setup_animations() -> void:
 	
 	animated_sprite.sprite_frames = sprite_frames
 	animated_sprite.animation = "idle_down"
+	animated_sprite.play()
 
 func _connect_signals() -> void:
 	EventBus.player_modules_changed.connect(_on_modules_changed)
@@ -108,12 +137,13 @@ func _connect_signals() -> void:
 
 func _on_modules_changed(cpu: float, gpu: float, power: float) -> void:
 	# Update glitch shader based on GPU
-	var mat = glitch_overlay.material as ShaderMaterial
-	if gpu < 50.0:
-		var strength = clampf((50.0 - gpu) / 50.0, 0.15, 1.0)
-		mat.set_shader_parameter("glitch_strength", strength)
-	else:
-		mat.set_shader_parameter("glitch_strength", 0.0)
+	if glitch_overlay != null and glitch_overlay.material is ShaderMaterial:
+		var mat = glitch_overlay.material as ShaderMaterial
+		if gpu < 50.0:
+			var strength = clampf((50.0 - gpu) / 50.0, 0.15, 1.0)
+			mat.set_shader_parameter("glitch_strength", strength)
+		else:
+			mat.set_shader_parameter("glitch_strength", 0.0)
 	
 	# Update movement speed based on Power
 	move_speed = 3.5 * GameState.get_movement_speed_multiplier()
@@ -215,28 +245,32 @@ func _get_direction_suffix() -> String:
 	return "down"
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_Q:
-				_switch_weapon()
-			KEY_SPACE:
-				_use_pulse()
-			KEY_SHIFT:
-				_use_ability()
-			KEY_R:
-				_rotate_selected_belt()
+	if event.is_action_pressed("switch_weapon"):
+		_switch_weapon()
+	elif event.is_action_pressed("pulse"):
+		_use_pulse()
+	elif event.is_action_pressed("ability"):
+		_use_ability()
+	elif event.is_action_pressed("rotate_belt"):
+		_rotate_selected_belt()
 	
 	# Mouse aim for shooting
 	if event is InputEventMouseMotion:
 		var mouse_pos = get_global_mouse_position()
-		var to_mouse = (mouse_pos - global_position).normalized()
-		if to_mouse.length() > 0.1:
-			aim_direction = to_mouse
+		var to_mouse = mouse_pos - global_position
+		if to_mouse.length() > 0.01:
+			aim_direction = to_mouse.normalized()
 	
-	# Left click to shoot
+	# Left click / interact action to shoot or melee
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if get_viewport().gui_get_hovered_control() == null:
+			var mouse_pos = get_global_mouse_position()
+			var to_mouse = mouse_pos - global_position
+			if to_mouse.length() > 0.01:
+				aim_direction = to_mouse.normalized()
 			_shoot(aim_direction)
+	elif event.is_action_pressed("interact") and not (event is InputEventMouseButton):
+		_shoot(aim_direction)
 
 func _switch_weapon() -> void:
 	var owned = GameState.weapons_owned
@@ -257,9 +291,16 @@ func _get_weapon_name() -> String:
 	var names = ["Бластер", "Дробовик", "Лазер", "Сабля", "Рельсотрон"]
 	return names[min(current_weapon, names.size() - 1)]
 
+func _attack() -> void:
+	_shoot(aim_direction)
+
 func _shoot(direction: Vector2) -> void:
 	if shoot_cooldown > 0.0:
 		return
+	
+	var dir = direction.normalized() if direction.length() > 0.01 else Vector2(face_direction)
+	if dir.length() <= 0.01:
+		dir = Vector2.RIGHT
 	
 	var weapon_data = _get_current_weapon_data()
 	if weapon_data == null:
@@ -270,30 +311,124 @@ func _shoot(direction: Vector2) -> void:
 	# Play shoot sound
 	AudioManager.play_sfx(AudioManager.SfxType.SHOOT, 1.0, -6.0)
 	
-	# Create projectiles
-	var count = weapon_data.projectile_count
-	var spread = weapon_data.spread_angle
-	
-	for i in range(count):
-		var angle_offset = (i - (count - 1) * 0.5) * spread
-		var proj_dir = direction.rotated(angle_offset)
+	if weapon_data.weapon_type == "melee":
+		_melee_attack(dir, weapon_data)
+	else:
+		# Create projectiles
+		var count = weapon_data.projectile_count
+		var spread = weapon_data.spread_angle
+		var parent_node = get_parent() if get_parent() != null else self
 		
-		var projectile = _create_projectile(proj_dir, weapon_data)
-		get_parent().add_child(projectile)
+		for i in range(count):
+			var angle_offset = (i - (count - 1) * 0.5) * spread
+			var proj_dir = dir.rotated(angle_offset)
+			
+			var projectile = _create_projectile(proj_dir, weapon_data)
+			parent_node.add_child(projectile)
 	
 	# Play attack animation
 	animated_sprite.animation = "attack_%s" % _get_direction_suffix()
 	animated_sprite.play()
 
+func _melee_attack(direction: Vector2, weapon_data: Resource) -> void:
+	var reach = weapon_data.range * GameState.TILE_SIZE
+	var hit_center = global_position + direction * (reach * 0.5)
+	var space_state = get_world_2d().direct_space_state
+	var query = PhysicsShapeQueryParameters2D.new()
+	query.collision_mask = 1 << 2  # Enemy layer
+	var circle_shape = CircleShape2D.new()
+	circle_shape.radius = reach * 0.6
+	query.shape = circle_shape
+	query.transform = Transform2D(0.0, hit_center)
+	
+	var collisions = space_state.intersect_shape(query)
+	for collision in collisions:
+		var body = collision.get("collider")
+		if body != null and body.is_in_group("enemy") and body.has_method("take_damage"):
+			body.take_damage(weapon_data.base_damage, global_position)
+	
+	_spawn_ring_effect(hit_center, reach * 0.5, weapon_data.projectile_color)
+
+static func _get_projectile_script() -> GDScript:
+	if _projectile_script == null:
+		var s = GDScript.new()
+		s.source_code = """extends CharacterBody2D
+var damage: float = 5.0
+var lifetime: float = 1.0
+var weapon_type: String = "ranged"
+var age: float = 0.0
+
+func _physics_process(delta: float) -> void:
+	age += delta
+	if age >= lifetime:
+		queue_free()
+		return
+	move_and_slide()
+	for i in range(get_slide_collision_count()):
+		var col = get_slide_collision(i)
+		var collider = col.get_collider()
+		if collider != null and collider.is_in_group("enemy"):
+			if collider.has_method("take_damage"):
+				collider.take_damage(damage, global_position)
+			queue_free()
+			return
+		elif collider != null and not collider.is_in_group("player"):
+			queue_free()
+			return
+"""
+		s.reload()
+		_projectile_script = s
+	return _projectile_script
+
+static func _get_fx_script() -> GDScript:
+	if _fx_script == null:
+		var s = GDScript.new()
+		s.source_code = """extends Node2D
+var max_radius: float = 32.0
+var fx_color: Color = Color("75eff6")
+var duration: float = 0.25
+var elapsed: float = 0.0
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	if elapsed >= duration:
+		queue_free()
+		return
+	queue_redraw()
+
+func _draw() -> void:
+	var t = clampf(elapsed / duration, 0.0, 1.0)
+	var r = lerpf(8.0, max_radius, t)
+	var c = fx_color
+	c.a = 1.0 - t
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, c, 2.5)
+"""
+		s.reload()
+		_fx_script = s
+	return _fx_script
+
+func _spawn_ring_effect(pos: Vector2, radius: float, color: Color) -> void:
+	var fx = Node2D.new()
+	fx.set_script(_get_fx_script())
+	fx.global_position = pos
+	fx.set("max_radius", radius)
+	fx.set("fx_color", color)
+	var parent_node = get_parent() if get_parent() != null else self
+	parent_node.add_child(fx)
+
 func _create_projectile(direction: Vector2, weapon_data: Resource) -> Node2D:
 	var projectile = CharacterBody2D.new()
 	projectile.name = "Projectile"
+	projectile.set_script(_get_projectile_script())
+	projectile.collision_layer = 0
+	projectile.collision_mask = (1 << 0) | (1 << 2)  # World + Enemy
 	projectile.global_position = global_position + direction * 20.0
 	projectile.velocity = direction * weapon_data.projectile_speed * GameState.TILE_SIZE
 	
 	# Visual
 	var sprite = Sprite2D.new()
-	var img = Image.create(int(weapon_data.projectile_size * 2), int(weapon_data.projectile_size * 2), false, Image.FORMAT_RGBA8)
+	var tex_size = max(4, int(weapon_data.projectile_size * 2))
+	var img = Image.create(tex_size, tex_size, false, Image.FORMAT_RGBA8)
 	img.fill(weapon_data.projectile_color)
 	var tex = ImageTexture.create_from_image(img)
 	sprite.texture = tex
@@ -305,30 +440,6 @@ func _create_projectile(direction: Vector2, weapon_data: Resource) -> Node2D:
 	shape.radius = weapon_data.projectile_size
 	collision.shape = shape
 	projectile.add_child(collision)
-	
-	# Script
-	var script = """
-	extends CharacterBody2D
-	@export var damage: float = 5.0
-	@export var lifetime: float = 1.0
-	@export var weapon_type: String = "ranged"
-	var age: float = 0.0
-	
-	func _physics_process(delta):
-		age += delta
-		if age >= lifetime:
-			queue_free()
-			return
-		move_and_slide()
-		for body in get_slide_collision_count():
-			var collision = get_slide_collision(body)
-			if collision.get_collider().is_in_group("enemy"):
-				collision.get_collider().take_damage(damage, global_position)
-				queue_free()
-				break
-	"""
-	projectile.set_script(GDScript.new())
-	# In practice, this would be a separate script file
 	
 	# Store data
 	projectile.set("damage", weapon_data.base_damage)
@@ -352,14 +463,15 @@ func _use_pulse() -> void:
 	var circle_shape = CircleShape2D.new()
 	circle_shape.radius = radius
 	query.shape = circle_shape
-	query.transform = Transform2D.IDENTITY.translated(global_position)
+	query.transform = Transform2D(0.0, global_position)
 	
 	var collisions = space_state.intersect_shape(query)
 	for collision in collisions:
-		var body = collision.get_collider()
-		if body.is_in_group("enemy"):
+		var body = collision.get("collider")
+		if body != null and body.is_in_group("enemy") and body.has_method("take_damage"):
 			body.take_damage(5.0, global_position)
 	
+	_spawn_ring_effect(global_position, radius, Color("75eff6"))
 	EventBus.notification_requested.emit("Импульс!", false)
 
 func _use_ability() -> void:
@@ -379,8 +491,11 @@ func _use_ability() -> void:
 			var target_pos = global_position + aim_direction * dash_distance
 			
 			# Check if destination is walkable
-			var target_cell = world_grid.world_to_cell(target_pos)
-			if world_grid.is_cell_owned(target_cell):
+			var can_dash = true
+			if world_grid != null and world_grid.has_method("world_to_cell") and world_grid.has_method("is_cell_owned"):
+				var target_cell = world_grid.world_to_cell(target_pos)
+				can_dash = world_grid.is_cell_owned(target_cell)
+			if can_dash:
 				global_position = target_pos
 				AudioManager.play_sfx(AudioManager.SfxType.ABILITY)
 				EventBus.notification_requested.emit("Способность: Курьер - Рывок", false)
@@ -412,9 +527,20 @@ func _on_ability_end() -> void:
 	pass
 
 func _rotate_selected_belt() -> void:
-	# Rotate conveyor under cursor
+	if world_grid == null or not world_grid.has_method("world_to_cell"):
+		return
+	# Rotate conveyor under cursor (R key)
 	var mouse_pos = get_global_mouse_position()
 	var cell = world_grid.world_to_cell(mouse_pos)
+	
+	var parent_node = get_parent()
+	var automation = parent_node.get_node_or_null("AutomationManager") if parent_node != null else null
+	if automation != null and automation.has_method("rotate_belt"):
+		if automation.rotate_belt(cell):
+			EventBus.notification_requested.emit("Конвейер повернут", false)
+		return
+	
+	# Fallback: rotate belt directly in GameState
 	var key = "%d,%d" % [cell.x, cell.y]
 	
 	if GameState.conveyor_nodes.has(key):
@@ -426,9 +552,11 @@ func _rotate_selected_belt() -> void:
 			node["dir"] = dirs[next_idx]
 			EventBus.notification_requested.emit("Конвейер повернут", false)
 
-func take_damage(amount: float, source: String = "") -> void:
+func take_damage(amount: float, source: Variant = "") -> void:
 	if invincibility > 0.0:
 		return
+	
+	var source_str := str(source)
 	
 	# Apply damage reduction from hero abilities
 	var hero_class = GameState.hero_class
@@ -438,7 +566,12 @@ func take_damage(amount: float, source: String = "") -> void:
 	hp -= amount
 	invincibility = 1.2
 	
-	EventBus.player_damaged.emit(amount, source)
+	# Modular damage from combat hits (cpu / gpu / power)
+	var module_damage = amount * 0.1
+	var modules = ["cpu", "gpu", "power"]
+	GameState.damage_module(modules[randi() % 3], module_damage)
+	
+	EventBus.player_damaged.emit(amount, source_str)
 	EventBus.player_hp_changed.emit(hp, max_hp)
 	
 	AudioManager.play_sfx(AudioManager.SfxType.HIT)
@@ -449,7 +582,7 @@ func take_damage(amount: float, source: String = "") -> void:
 func _on_death() -> void:
 	# Respawn at house
 	hp = 60.0
-	max_hp = 150.0 if GameState.home_upgraded else 100.0
+	max_hp = 150.0 if GameState.house_max_hp > 100.0 else 100.0
 	GameState.player_hp = hp
 	GameState.player_max_hp = max_hp
 	
@@ -476,7 +609,7 @@ func repair_modules(amount: float) -> void:
 	GameState.repair_module("power", amount)
 
 func _get_current_weapon_data() -> Resource:
-	var data = Resource.new()
+	var data = WeaponDataScript.new()
 	match current_weapon:
 		0:
 			data.weapon_id = "blaster"

@@ -56,7 +56,8 @@ func load_game() -> Dictionary:
 	file.close()
 	
 	var parsed: Variant = JSON.parse_string(content)
-	if not _validate_save(parsed):
+	# Strict JSON validation: malformed JSON or non-dictionary root is rejected
+	if parsed == null or not _validate_save(parsed):
 		EventBus.notification_requested.emit("Сохранение повреждено. Создана новая деревня.", true)
 		EventBus.load_completed.emit(false)
 		return {}
@@ -130,7 +131,7 @@ func _validate_save(data: Variant) -> bool:
 	if not dict.has("player_face") or typeof(dict["player_face"]) != TYPE_ARRAY or dict["player_face"].size() != 2:
 		return false
 	var face = dict["player_face"]
-	if typeof(face[0]) != TYPE_INT or typeof(face[1]) != TYPE_INT:
+	if typeof(face[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(face[1]) not in [TYPE_INT, TYPE_FLOAT]:
 		return false
 	if abs(int(face[0])) + abs(int(face[1])) != 1:
 		return false
@@ -185,10 +186,29 @@ func _validate_save(data: Variant) -> bool:
 	# Check conveyor nodes
 	if not dict.has("conveyor_nodes") or typeof(dict["conveyor_nodes"]) != TYPE_DICTIONARY:
 		return false
+	var conveyor_nodes = dict["conveyor_nodes"]
+	for key in conveyor_nodes:
+		var node = conveyor_nodes[key]
+		if typeof(node) != TYPE_DICTIONARY:
+			return false
+		if not node.has("type") or typeof(node["type"]) != TYPE_STRING:
+			return false
+		if node["type"] not in ["belt", "factory", "turret", "bunker"]:
+			return false
+		if node.has("dir") and typeof(node["dir"]) == TYPE_ARRAY and node["dir"].size() == 2:
+			if typeof(node["dir"][0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(node["dir"][1]) not in [TYPE_INT, TYPE_FLOAT]:
+				return false
+		if node.has("item") and typeof(node["item"]) not in [TYPE_INT, TYPE_FLOAT]:
+			return false
 	
-	# Check factory recipes
+	# Check factory recipes (recipe index 0-2)
 	if not dict.has("factory_recipes") or typeof(dict["factory_recipes"]) != TYPE_DICTIONARY:
 		return false
+	var factory_recipes = dict["factory_recipes"]
+	for key in factory_recipes:
+		var recipe = factory_recipes[key]
+		if typeof(recipe) not in [TYPE_INT, TYPE_FLOAT] or int(recipe) < 0 or int(recipe) > 2:
+			return false
 	
 	# Check drone pixels
 	if not dict.has("drone_pixels"):
@@ -211,16 +231,17 @@ func _validate_save(data: Variant) -> bool:
 	if not dict.has("llm_timeout") or typeof(dict["llm_timeout"]) not in [TYPE_INT, TYPE_FLOAT]:
 		return false
 	
-	# Final walkability check - player must be on owned cell
+	# Final walkability check - player must be on an unlocked plot in the save data
 	var player_cell = Vector2i(int(float(pos[0])), int(float(pos[1])))
-	if not GameState.is_cell_owned(player_cell):
+	var plot_idx := GameState.get_plot_index(player_cell)
+	if plot_idx < 0 or plot_idx >= dict["unlocked_plots"].size() or not bool(dict["unlocked_plots"][plot_idx]):
 		return false
 	
 	return true
 
 func delete_save() -> bool:
 	if FileAccess.file_exists(SAVE_PATH):
-		return DirAccess.remove_absolute(SAVE_PATH)
+		return DirAccess.remove_absolute(SAVE_PATH) == OK
 	return false
 
 func has_save() -> bool:
@@ -256,12 +277,12 @@ func get_save_info() -> Dictionary:
 func calculate_offline_progress(current_time: int) -> Dictionary:
 	var save_info = get_save_info()
 	if not save_info.exists or not save_info.valid or not GameState.idle_mode_enabled:
-		return {"corn": 0, "patches": 0, "chips": 0, "credits": 0}
+		return {"corn": 0, "patches": 0, "chips": 0, "credits": 0, "elapsed_seconds": 0}
 	
 	var last_save = save_info.last_save_time
 	var elapsed = current_time - last_save
 	if elapsed <= 0:
-		return {"corn": 0, "patches": 0, "chips": 0, "credits": 0}
+		return {"corn": 0, "patches": 0, "chips": 0, "credits": 0, "elapsed_seconds": 0}
 	
 	# Cap offline progress at 24 hours
 	elapsed = min(elapsed, 86400)
@@ -269,7 +290,7 @@ func calculate_offline_progress(current_time: int) -> Dictionary:
 	# Load the save to simulate
 	var save_data = load_game()
 	if save_data.is_empty():
-		return {"corn": 0, "patches": 0, "chips": 0, "credits": 0}
+		return {"corn": 0, "patches": 0, "chips": 0, "credits": 0, "elapsed_seconds": elapsed}
 	
 	# Simulate conveyor/factory production
 	var corn_produced = 0

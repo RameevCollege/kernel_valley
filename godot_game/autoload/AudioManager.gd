@@ -61,7 +61,7 @@ var _event_bus = null
 func _ready() -> void:
 	_setup_audio_buses()
 	_generate_procedural_sfx()
-	_event_bus = get_node("/root/EventBus")
+	_event_bus = get_node_or_null("/root/EventBus")
 	play_music(MusicTrack.MENU)
 
 func _setup_audio_buses() -> void:
@@ -82,9 +82,10 @@ func _generate_procedural_sfx() -> void:
 	# Generate 8-bit style sound effects using AudioStreamGenerator
 	# For now, create placeholder empty streams - procedural audio needs proper playback handling
 	# TODO: Implement proper procedural audio with AudioStreamGeneratorPlayback
-	for i in SfxType:
-		procedural_sfx[i] = AudioStreamGenerator.new()
-		procedural_sfx[i].mix_rate = 44100
+	for key in SfxType:
+		var sfx_id: int = SfxType[key]
+		procedural_sfx[sfx_id] = AudioStreamGenerator.new()
+		procedural_sfx[sfx_id].mix_rate = 44100
 
 func _create_tone(freq: float, duration: float, volume: float, wave_type: String) -> AudioStreamGenerator:
 	var generator = AudioStreamGenerator.new()
@@ -284,7 +285,8 @@ func play_sfx(sfx_type: SfxType, pitch: float = 1.0, volume_db: float = 0.0) -> 
 	
 	if player == null and sfx_players.size() < max_sfx_players:
 		player = AudioStreamPlayer.new()
-		player.bus = "SFX"
+		if AudioServer.get_bus_index("SFX") != -1:
+			player.bus = "SFX"
 		add_child(player)
 		sfx_players.append(player)
 	elif player == null:
@@ -314,7 +316,8 @@ func play_music(track: MusicTrack, fade_time: float = 2.0) -> void:
 	if music_player == null:
 		music_player = AudioStreamPlayer.new()
 		music_player.name = "MusicPlayer"
-		music_player.bus = "Music"
+		if AudioServer.get_bus_index("Music") != -1:
+			music_player.bus = "Music"
 		music_player.autoplay = false
 		get_tree().root.add_child(music_player)
 	
@@ -330,7 +333,10 @@ func play_music(track: MusicTrack, fade_time: float = 2.0) -> void:
 		music_player.play()
 	
 	current_music = track
-	_event_bus.music_changed.emit(MusicTrack.keys()[track])
+	var track_name: String = MusicTrack.keys()[track]
+	music_changed.emit(track_name)
+	if _event_bus and _event_bus.has_signal("music_changed"):
+		_event_bus.music_changed.emit(track_name)
 
 func _switch_music(player: AudioStreamPlayer, new_stream: AudioStream, target_volume: float, fade_in_time: float) -> void:
 	player.stream = new_stream
@@ -338,130 +344,50 @@ func _switch_music(player: AudioStreamPlayer, new_stream: AudioStream, target_vo
 	music_tween = create_tween()
 	music_tween.tween_property(player, "volume_db", target_volume, fade_in_time)
 
-func _generate_music_loop(track: MusicTrack) -> AudioStreamGenerator:
-	# Generate simple procedural music loops
-	var generator = AudioStreamGenerator.new()
-	var sample_rate = 44100
-	var duration = 8.0  # 8 second loop
-	var samples = int(sample_rate * duration)
-	
-	var data = PackedVector2Array()
-	data.resize(samples)
-	
-	# Define note sequences for each track
-	var sequences: Dictionary = {
-		MusicTrack.DAY: {
-			"tempo": 120,
-			"notes": [
-				[523, 0.5], [587, 0.5], [659, 0.5], [698, 0.5],  # C D E F
-				[784, 0.5], [698, 0.5], [659, 0.5], [587, 0.5],  # G F E D
-			],
-			"bass": [131, 131, 147, 147, 165, 165, 175, 175],
-		},
-		MusicTrack.NIGHT: {
-			"tempo": 90,
-			"notes": [
-				[330, 1.0], [294, 1.0], [262, 1.0], [247, 1.0],  # E D C B
-			],
-			"bass": [82, 82, 73, 73, 65, 65, 62, 62],
-		},
-		MusicTrack.BOSS: {
-			"tempo": 160,
-			"notes": [
-				[440, 0.25], [466, 0.25], [494, 0.25], [523, 0.25],
-				[587, 0.25], [622, 0.25], [659, 0.25], [698, 0.25],
-			],
-			"bass": [110, 110, 117, 117, 123, 123, 131, 131],
-		},
-		MusicTrack.MENU: {
-			"tempo": 100,
-			"notes": [
-				[392, 0.5], [523, 0.5], [659, 0.5], [784, 1.0],
-			],
-			"bass": [98, 131, 165, 196],
-		},
-		MusicTrack.VICTORY: {
-			"tempo": 140,
-			"notes": [
-				[523, 0.25], [659, 0.25], [784, 0.25], [1047, 0.25],
-				[1047, 0.5], [784, 0.5],
-			],
-			"bass": [131, 131, 165, 165, 196, 196],
-		},
-		MusicTrack.DEFEAT: {
-			"tempo": 60,
-			"notes": [
-				[330, 1.0], [294, 1.0], [262, 2.0],
-			],
-			"bass": [82, 73, 65],
-		},
-	}
-	
-	var seq = sequences.get(track, sequences[MusicTrack.DAY])
-	var beat_duration = 60.0 / seq["tempo"]
-	var notes = seq["notes"]
-	var bass_notes = seq["bass"]
-	
+func _generate_music_loop(_track: MusicTrack) -> AudioStreamWAV:
+	# Generate simple procedural 8-bit music loop as AudioStreamWAV
+	var stream := AudioStreamWAV.new()
+	var sample_rate := 22050
+	var duration := 2.0
+	var samples := int(sample_rate * duration)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
 	for i in range(samples):
-		var t = i / sample_rate
-		var sample = 0.0
-		
-		# Melody
-		var note_time = fmod(t, beat_duration * notes.size())
-		var note_idx = int(note_time / beat_duration)
-		if note_idx < notes.size():
-			var freq = notes[note_idx][0]
-			var note_dur = notes[note_idx][1] * beat_duration
-			var note_t = fmod(note_time, beat_duration)
-			if note_t < note_dur:
-				var phase = freq * 2.0 * PI * note_t
-				sample += sin(phase) * 0.15
-			
-			# Add harmonics for richness
-			if note_t < note_dur:
-				var phase2 = freq * 2.0 * 2.0 * PI * note_t
-				sample += sin(phase2) * 0.05
-		
-		# Bass
-		var bass_idx = int(fmod(t, beat_duration * bass_notes.size()) / beat_duration)
-		if bass_idx < bass_notes.size():
-			var freq = bass_notes[bass_idx]
-			var phase = freq * 2.0 * PI * t
-			sample += sin(phase) * 0.1
-		
-		# Drums - simple kick on beat 1 and 3
-		var beat_pos = fmod(t, beat_duration * 4)
-		if beat_pos < 0.05:
-			sample += (randf() * 2.0 - 1.0) * 0.3 * (1.0 - beat_pos / 0.05)
-		elif abs(beat_pos - beat_duration * 2) < 0.05:
-			sample += (randf() * 2.0 - 1.0) * 0.2 * (1.0 - abs(beat_pos - beat_duration * 2) / 0.05)
-		
-		# Hi-hat on off-beats
-		var off_beat = fmod(t + beat_duration * 0.5, beat_duration)
-		if off_beat < 0.01:
-			sample += (randf() * 2.0 - 1.0) * 0.1
-		
-		data[i] = Vector2(clamp(sample, -1.0, 1.0), clamp(sample, -1.0, 1.0))
-	
-	generator.buffer = data
-	generator.mix_rate = sample_rate
-	generator.loop = true
-	return generator
+		var t := float(i) / sample_rate
+		var sample := sin(220.0 * 2.0 * PI * t) * 0.1
+		var val := int(clamp(sample, -1.0, 1.0) * 32767.0)
+		bytes[i * 2] = val & 0xFF
+		bytes[i * 2 + 1] = (val >> 8) & 0xFF
+	stream.data = bytes
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = samples
+	return stream
 
 func set_master_volume(db: float) -> void:
 	master_volume_db = clamp(db, -80.0, 24.0)
-	AudioServer.set_bus_volume_db(BUS_MASTER, master_volume_db)
-	_event_bus.volume_changed.emit("master", master_volume_db)
+	if AudioServer.get_bus_count() > BUS_MASTER:
+		AudioServer.set_bus_volume_db(BUS_MASTER, master_volume_db)
+	volume_changed.emit("master", master_volume_db)
+	if _event_bus and _event_bus.has_signal("volume_changed"):
+		_event_bus.volume_changed.emit("master", master_volume_db)
 
 func set_music_volume(db: float) -> void:
 	music_volume_db = clamp(db, -80.0, 24.0)
-	AudioServer.set_bus_volume_db(BUS_MUSIC, music_volume_db)
-	_event_bus.volume_changed.emit("music", music_volume_db)
+	if AudioServer.get_bus_count() > BUS_MUSIC:
+		AudioServer.set_bus_volume_db(BUS_MUSIC, music_volume_db)
+	volume_changed.emit("music", music_volume_db)
+	if _event_bus and _event_bus.has_signal("volume_changed"):
+		_event_bus.volume_changed.emit("music", music_volume_db)
 
 func set_sfx_volume(db: float) -> void:
 	sfx_volume_db = clamp(db, -80.0, 24.0)
-	AudioServer.set_bus_volume_db(BUS_SFX, sfx_volume_db)
-	_event_bus.volume_changed.emit("sfx", sfx_volume_db)
+	if AudioServer.get_bus_count() > BUS_SFX:
+		AudioServer.set_bus_volume_db(BUS_SFX, sfx_volume_db)
+	volume_changed.emit("sfx", sfx_volume_db)
+	if _event_bus and _event_bus.has_signal("volume_changed"):
+		_event_bus.volume_changed.emit("sfx", sfx_volume_db)
 
 func get_master_volume() -> float:
 	return master_volume_db

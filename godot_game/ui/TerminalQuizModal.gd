@@ -10,6 +10,7 @@ var logic_gate_expected: bool = false
 
 @onready var terminal_label: Label = $VBoxContainer/Header/TerminalLabel
 @onready var speaker_label: Label = $VBoxContainer/Header/SpeakerLabel
+@onready var close_button: Button = $VBoxContainer/Header/CloseButton
 @onready var title_label: Label = $VBoxContainer/ScrollContainer/ContentVBox/TitleLabel
 @onready var question_label: Label = $VBoxContainer/ScrollContainer/ContentVBox/QuestionLabel
 @onready var answers_container: VBoxContainer = $VBoxContainer/ScrollContainer/ContentVBox/AnswersContainer
@@ -20,7 +21,14 @@ var logic_gate_expected: bool = false
 @onready var status_label: Label = $VBoxContainer/StatusLabel
 
 func _ready() -> void:
+	close_requested.connect(_close_modal)
+	close_button.pressed.connect(_close_modal)
 	EventBus.open_terminal_quiz.connect(_open_quiz)
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_close_modal()
+		get_viewport().set_input_as_handled()
 
 func _open_quiz(quiz_id: String) -> void:
 	# Find quiz by ID
@@ -41,20 +49,21 @@ func _open_quiz(quiz_id: String) -> void:
 func _get_quiz_by_id(quiz_id: String) -> Resource:
 	# In production, this would load from resources
 	# For now, create default quizzes from bormotoon
+	var QuizDataClass = preload("res://data/definitions/QuizData.gd")
 	var quizzes: Array[Resource] = []
 	
 	# Quiz 0: Comms - Social Engineering
-	var q0 = Resource.new()
+	var q0 = QuizDataClass.new()
 	q0.quiz_id = "terminal_0"
 	q0.terminal_name = "Узел связи"
 	q0.speaker_name = "Вера"
 	q0.title = "Звонок в сельпо"
 	q0.question_text = "«Это служба поддержки. Продиктуйте код входа, иначе отключим кассу». Что посоветуешь?"
-	q0.answers = [
+	q0.answers.assign([
 		"Назвать код: касса важнее",
 		"Завершить звонок и связаться с поддержкой по известному номеру",
 		"Переслать код соседу для проверки",
-	]
+	])
 	q0.correct_index = 1
 	q0.explanation = "Код входа нельзя передавать собеседнику. Проверяем запрос через независимый, заранее известный канал."
 	q0.required_patches = 1
@@ -64,17 +73,17 @@ func _get_quiz_by_id(quiz_id: String) -> Resource:
 	quizzes.append(q0)
 	
 	# Quiz 1: Archive - Backup
-	var q1 = Resource.new()
+	var q1 = QuizDataClass.new()
 	q1.quiz_id = "terminal_1"
 	q1.terminal_name = "Архив"
 	q1.speaker_name = "Архивариус"
 	q1.title = "Архив без запасной копии"
 	q1.question_text = "Обновление сломало архив. Вчерашняя резервная копия есть. Как вернуть данные?"
-	q1.answers = [
+	q1.answers.assign([
 		"Восстановить проверенную копию и проверить результат",
 		"Удалить всё и отключить резервирование",
 		"Скачать случайный «восстановитель» из рекламы",
-	]
+	])
 	q1.correct_index = 0
 	q1.explanation = "Проверенная резервная копия помогает восстановить данные. После восстановления нужно проверить их целостность."
 	q1.required_patches = 1
@@ -84,17 +93,17 @@ func _get_quiz_by_id(quiz_id: String) -> Resource:
 	quizzes.append(q1)
 	
 	# Quiz 2: Pump - Patch
-	var q2 = Resource.new()
+	var q2 = QuizDataClass.new()
 	q2.quiz_id = "terminal_2"
 	q2.terminal_name = "Насосная"
 	q2.speaker_name = "Агроном"
 	q2.title = "Патч для насосной"
 	q2.question_text = "Для контроллера вышло исправление уязвимости. Как обновить его?"
-	q2.answers = [
+	q2.answers.assign([
 		"Открыть вложение из письма неизвестного отправителя",
 		"Оставить уязвимость: пока же работает",
 		"Взять обновление у производителя, сохранить копию и проверить после установки",
-	]
+	])
 	q2.correct_index = 2
 	q2.explanation = "Обновления берём из доверенного источника, предусматриваем восстановление и проверяем работу после установки."
 	q2.required_patches = 1
@@ -104,7 +113,7 @@ func _get_quiz_by_id(quiz_id: String) -> Resource:
 	quizzes.append(q2)
 	
 	# Logic gate puzzles for broken ports
-	var q3 = Resource.new()
+	var q3 = QuizDataClass.new()
 	q3.quiz_id = "logic_gate_0"
 	q3.terminal_name = "Порт 22"
 	q3.speaker_name = "Фаервол"
@@ -112,11 +121,11 @@ func _get_quiz_by_id(quiz_id: String) -> Resource:
 	q3.question_text = "Настройте логический вентиль AND для блокировки подозрительного трафика. Входы: [Подозрительный IP, Открытый порт]. Выход должен быть TRUE только если оба входа TRUE."
 	q3.is_logic_gate_puzzle = true
 	q3.logic_gate_type = "AND"
-	q3.logic_gate_inputs = [false, false]
+	q3.logic_gate_inputs.assign([false, false])
 	q3.logic_gate_expected_output = true
 	quizzes.append(q3)
 	
-	var q4 = Resource.new()
+	var q4 = QuizDataClass.new()
 	q4.quiz_id = "logic_gate_1"
 	q4.terminal_name = "Порт 443"
 	q4.speaker_name = "Фаервол"
@@ -124,11 +133,11 @@ func _get_quiz_by_id(quiz_id: String) -> Resource:
 	q4.question_text = "Настройте логический вентиль OR для мониторинга аномалий. Входы: [Неверный сертификат, Подозрительный User-Agent]. Выход TRUE если хотя бы один вход TRUE."
 	q4.is_logic_gate_puzzle = true
 	q4.logic_gate_type = "OR"
-	q4.logic_gate_inputs = [false, false]
+	q4.logic_gate_inputs.assign([false, false])
 	q4.logic_gate_expected_output = true
 	quizzes.append(q4)
 	
-	var q5 = Resource.new()
+	var q5 = QuizDataClass.new()
 	q5.quiz_id = "logic_gate_2"
 	q5.terminal_name = "Порт 3389"
 	q5.speaker_name = "Фаервол"
@@ -136,7 +145,7 @@ func _get_quiz_by_id(quiz_id: String) -> Resource:
 	q5.question_text = "Настройте логический вентиль NOT для инверсии сигнала доверенности. Вход: [Доверенный IP]. Выход TRUE если вход FALSE."
 	q5.is_logic_gate_puzzle = true
 	q5.logic_gate_type = "NOT"
-	q5.logic_gate_inputs = [false]
+	q5.logic_gate_inputs.assign([false])
 	q5.logic_gate_expected_output = true
 	quizzes.append(q5)
 	
@@ -171,8 +180,10 @@ func _populate_quiz() -> void:
 	logic_gate_container.visible = false
 	
 	if current_quiz.is_logic_gate_puzzle:
+		answers_container.visible = false
 		_setup_logic_gate()
 	else:
+		answers_container.visible = true
 		_setup_multiple_choice()
 
 func _setup_multiple_choice() -> void:
@@ -181,7 +192,7 @@ func _setup_multiple_choice() -> void:
 		btn.text = "%d. %s" % [i + 1, current_quiz.answers[i]]
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.custom_minimum_size = Vector2(0, 40)
-		btn.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		
 		var index = i
 		btn.pressed.connect(_on_answer_selected.bind(index))
@@ -233,7 +244,7 @@ func _on_logic_input_toggled(index: int, pressed: bool) -> void:
 	_update_logic_output()
 
 func _update_logic_output() -> void:
-	var inputs = []
+	var inputs: Array[bool] = []
 	for cb in logic_gate_inputs:
 		inputs.append(cb.button_pressed)
 	
@@ -244,7 +255,7 @@ func _update_logic_output() -> void:
 		output_value.add_theme_color_override("font_color", Color("4ade80") if result else Color("f8dc6c"))
 
 func _test_logic_gate() -> void:
-	var inputs = []
+	var inputs: Array[bool] = []
 	for cb in logic_gate_inputs:
 		inputs.append(cb.button_pressed)
 	

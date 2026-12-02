@@ -1,12 +1,48 @@
 extends Window
 class_name BuildingModal
 
+const KERNEL_THEME := preload("res://assets/ui/kernel_theme.tres")
+
 @onready var title_label: Label = $VBoxContainer/TitleLabel
 @onready var content_vbox: VBoxContainer = $VBoxContainer/ScrollContainer/ContentVBox
 
 func _ready() -> void:
 	title_label.text = "ПОСТРОЙКИ И УЛУЧШЕНИЯ"
+	close_requested.connect(_close_modal)
 	_populate()
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_close_modal()
+		get_viewport().set_input_as_handled()
+
+func _close_modal() -> void:
+	hide()
+	queue_free()
+
+func _create_subdialog(dialog_title: String, dialog_size: Vector2i = Vector2i(540, 440)) -> Array:
+	var dialog := Window.new()
+	dialog.title = dialog_title
+	dialog.size = dialog_size
+	dialog.exclusive = true
+	dialog.theme = KERNEL_THEME
+	dialog.close_requested.connect(func(): dialog.hide(); dialog.queue_free())
+	add_child(dialog)
+
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 12
+	scroll.offset_top = 12
+	scroll.offset_right = -12
+	scroll.offset_bottom = -12
+	dialog.add_child(scroll)
+
+	var sub_vbox := VBoxContainer.new()
+	sub_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub_vbox.add_theme_constant_override("separation", 8)
+	scroll.add_child(sub_vbox)
+
+	return [dialog, sub_vbox]
 
 func _populate() -> void:
 	for child in content_vbox.get_children():
@@ -37,16 +73,13 @@ func _populate() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content_vbox.add_child(note)
 	
-	var close_btn = _create_button("Назад", func(): hide())
+	var close_btn = _create_button("Закрыть", _close_modal)
 	content_vbox.add_child(close_btn)
 
 func _select_plot() -> void:
-	var dialog = Window.new()
-	dialog.title = "СТРОИТЕЛЬСТВО"
-	dialog.modal = true
-	
-	var vbox = VBoxContainer.new()
-	dialog.add_child(vbox)
+	var res := _create_subdialog("СТРОИТЕЛЬСТВО", Vector2i(500, 420))
+	var dialog: Window = res[0]
+	var vbox: VBoxContainer = res[1]
 	
 	var label = Label.new()
 	label.text = "Выбери открытый участок без здания"
@@ -59,20 +92,18 @@ func _select_plot() -> void:
 			var btn = _create_button("Участок %d" % (i + 1), func(idx=i): _select_building_type(idx, dialog))
 			vbox.add_child(btn)
 	
-	var cancel_btn = _create_button("Назад", func(): dialog.hide())
+	var cancel_btn = _create_button("Назад", func(): dialog.hide(); dialog.queue_free())
 	vbox.add_child(cancel_btn)
 	
 	dialog.popup_centered()
 
 func _select_building_type(plot_id: int, parent_dialog: Window) -> void:
 	parent_dialog.hide()
+	parent_dialog.queue_free()
 	
-	var dialog = Window.new()
-	dialog.title = "УЧАСТОК %d" % (plot_id + 1)
-	dialog.modal = true
-	
-	var vbox = VBoxContainer.new()
-	dialog.add_child(vbox)
+	var res := _create_subdialog("УЧАСТОК %d" % (plot_id + 1), Vector2i(520, 440))
+	var dialog: Window = res[0]
+	var vbox: VBoxContainer = res[1]
 	
 	var label = Label.new()
 	label.text = "Выбери здание. Кредиты: %d" % GameState.credits
@@ -114,7 +145,8 @@ func _build_on_plot(plot_id: int, building_type: int, dialog: Window) -> void:
 	EventBus.notification_requested.emit("Построено: %s" % ["Таверна", "Оружейная", "Лавка семян", "Лаборатория", "Мастерская", "Майнер", "Башня"][building_type], false)
 	
 	dialog.hide()
-	hide()
+	dialog.queue_free()
+	_close_modal()
 
 func _open_building(building_index: int) -> void:
 	var building_names = ["Таверна", "Оружейная", "Лавка семян", "Лаборатория", "Мастерская", "Майнер", "Башня"]
@@ -129,12 +161,9 @@ func _open_building(building_index: int) -> void:
 		6: _open_tower()
 
 func _open_tavern() -> void:
-	var dialog = Window.new()
-	dialog.title = "ТАВЕРНА"
-	dialog.modal = true
-	
-	var vbox = VBoxContainer.new()
-	dialog.add_child(vbox)
+	var res := _create_subdialog("ТАВЕРНА", Vector2i(560, 440))
+	var dialog: Window = res[0]
+	var vbox: VBoxContainer = res[1]
 	
 	var label = Label.new()
 	label.text = "Кредиты: %d · Shift применяет способность героя" % GameState.credits
@@ -180,12 +209,9 @@ func _select_hero(hero_id: int, dialog: Window) -> void:
 	dialog.hide()
 
 func _open_armory() -> void:
-	var dialog = Window.new()
-	dialog.title = "ОРУЖЕЙНАЯ"
-	dialog.modal = true
-	
-	var vbox = VBoxContainer.new()
-	dialog.add_child(vbox)
+	var res := _create_subdialog("ОРУЖЕЙНАЯ", Vector2i(520, 420))
+	var dialog: Window = res[0]
+	var vbox: VBoxContainer = res[1]
 	
 	var label = Label.new()
 	label.text = "Кредиты: %d · Q переключает оружие" % GameState.credits
@@ -232,12 +258,9 @@ func _open_seed_shop() -> void:
 	hide()
 
 func _open_lab() -> void:
-	var dialog = Window.new()
-	dialog.title = "ЛАБОРАТОРИЯ"
-	dialog.modal = true
-	
-	var vbox = VBoxContainer.new()
-	dialog.add_child(vbox)
+	var res := _create_subdialog("ЛАБОРАТОРИЯ", Vector2i(520, 320))
+	var dialog: Window = res[0]
+	var vbox: VBoxContainer = res[1]
 	
 	var label = Label.new()
 	label.text = "Исследование патчей и апгрейд модулей ГГ\nКредиты: %d" % GameState.credits
@@ -265,7 +288,7 @@ func _open_lab() -> void:
 func _open_workshop() -> void:
 	# Open drone painter
 	EventBus.open_drone_painter.emit()
-	hide()
+	_close_modal()
 
 func _open_miner() -> void:
 	EventBus.notification_requested.emit("Майнер пассивно приносит 30 кредитов после каждой волны", false)

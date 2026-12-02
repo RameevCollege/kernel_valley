@@ -17,19 +17,23 @@ var current_role: int = 0  # 0 = Farmer, 1 = Defender
 var is_drawing: bool = false
 var last_painted_cell: Vector2i = Vector2i(-1, -1)
 
-@onready var grid_container: GridContainer = $MainContent/CanvasArea/GridContainer
-@onready var color_buttons_hbox: HBoxContainer = $MainContent/CanvasArea/Palette/ColorButtons
-@onready var role_buttons_hbox: HBoxContainer = $MainContent/CanvasArea/StatsPanel/RoleSelector/RoleButtons
-@onready var preview_rect: TextureRect = $MainContent/RightPanel/PreviewArea
-@onready var preview_label: Label = $MainContent/RightPanel/PreviewLabel
-@onready var speed_label: Label = $MainContent/CanvasArea/StatsPanel/SpeedLabel
-@onready var armor_label: Label = $MainContent/CanvasArea/StatsPanel/ArmorLabel
-@onready var carry_label: Label = $MainContent/CanvasArea/StatsPanel/CarryLabel
-@onready var damage_label: Label = $MainContent/CanvasArea/StatsPanel/DamageLabel
-@onready var cost_label: Label = $MainContent/CanvasArea/StatsPanel/CostLabel
-@onready var compile_button: Button = $MainContent/CanvasArea/StatsPanel/CompileButton
+@onready var close_button: Button = $VBoxContainer/Header/CloseButton
+@onready var grid_container: GridContainer = $VBoxContainer/MainContent/CanvasArea/GridContainer
+@onready var color_buttons_hbox: HBoxContainer = $VBoxContainer/MainContent/CanvasArea/Palette/ColorButtons
+@onready var role_buttons_hbox: HBoxContainer = $VBoxContainer/MainContent/RightPanel/StatsPanel/RoleSelector/RoleButtons
+@onready var preview_rect: TextureRect = $VBoxContainer/MainContent/RightPanel/PreviewArea
+@onready var preview_label: Label = $VBoxContainer/MainContent/RightPanel/PreviewLabel
+@onready var speed_label: Label = $VBoxContainer/MainContent/RightPanel/StatsPanel/SpeedLabel
+@onready var armor_label: Label = $VBoxContainer/MainContent/RightPanel/StatsPanel/ArmorLabel
+@onready var carry_label: Label = $VBoxContainer/MainContent/RightPanel/StatsPanel/CarryLabel
+@onready var damage_label: Label = $VBoxContainer/MainContent/RightPanel/StatsPanel/DamageLabel
+@onready var cost_label: Label = $VBoxContainer/MainContent/RightPanel/StatsPanel/CostLabel
+@onready var compile_button: Button = $VBoxContainer/MainContent/RightPanel/StatsPanel/CompileButton
 
 func _ready() -> void:
+	close_requested.connect(_close)
+	close_button.pressed.connect(_close)
+	compile_button.pressed.connect(_compile_drone)
 	_setup_grid()
 	_setup_palette()
 	_setup_roles()
@@ -38,6 +42,11 @@ func _ready() -> void:
 	_update_preview()
 	
 	EventBus.open_drone_painter.connect(_show_modal)
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_close()
+		get_viewport().set_input_as_handled()
 
 func _setup_grid() -> void:
 	grid_container.columns = GRID_SIZE

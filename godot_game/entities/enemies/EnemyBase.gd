@@ -54,12 +54,13 @@ func _ready() -> void:
 	collision_layer = 1 << 2  # Enemy layer
 	collision_mask = 1 << 0 | 1 << 1  # World + Player
 	
-	_audio_manager = get_node("/root/AudioManager")
-	_event_bus = get_node("/root/EventBus")
-	_game_state = get_node("/root/GameState")
+	_audio_manager = get_node_or_null("/root/AudioManager")
+	_event_bus = get_node_or_null("/root/EventBus")
+	_game_state = get_node_or_null("/root/GameState")
 	
 	_setup_hp_bar()
 	_randomize_patrol()
+	queue_redraw()
 
 func _setup_hp_bar() -> void:
 	hp_bar_bg.color = Color(0.1, 0.1, 0.1, 0.8)
@@ -162,7 +163,7 @@ func _state_patrol(delta: float, dist_to_player: float) -> void:
 		var dir = (target_point - global_position).normalized()
 		velocity = dir * speed * 32 * 0.5
 	
-	if dist_to_player < detection_range:
+	if dist_to_player < detection_range * 32.0:
 		state = "chase"
 
 func _state_chase(delta: float) -> void:
@@ -172,7 +173,7 @@ func _state_chase(delta: float) -> void:
 	
 	var dist = global_position.distance_to(target.global_position)
 	
-	if dist <= attack_range:
+	if dist <= attack_range * 32.0:
 		state = "attack"
 		return
 	
@@ -188,7 +189,7 @@ func _state_attack(delta: float) -> void:
 	
 	var dist = global_position.distance_to(target.global_position)
 	
-	if dist > attack_range * 1.2:
+	if dist > attack_range * 32.0 * 1.2:
 		state = "chase"
 		return
 	
@@ -213,7 +214,8 @@ func _attack() -> void:
 		return
 	
 	target.take_damage(damage, global_position)
-	_audio_manager.play_sfx(AudioManager.SfxType.ENEMY_HIT)
+	if _audio_manager != null:
+		_audio_manager.play_sfx(AudioManager.SfxType.ENEMY_HIT)
 
 func take_damage(amount: float, source_position: Vector2) -> void:
 	if hp <= 0:
@@ -226,8 +228,10 @@ func take_damage(amount: float, source_position: Vector2) -> void:
 			shield_hp = 0
 			shield_active = false
 			_on_shield_broken()
-		_audio_manager.play_sfx(AudioManager.SfxType.HIT, 1.2)
+		if _audio_manager != null:
+			_audio_manager.play_sfx(AudioManager.SfxType.HIT, 1.2)
 		_update_hp_bar()
+		queue_redraw()
 		return
 	
 	if not core_damaged and core_hp > 0:
@@ -236,31 +240,39 @@ func take_damage(amount: float, source_position: Vector2) -> void:
 			core_hp = 0
 			core_damaged = true
 			_on_core_damaged()
-		_audio_manager.play_sfx(AudioManager.SfxType.HIT, 0.8)
+		if _audio_manager != null:
+			_audio_manager.play_sfx(AudioManager.SfxType.HIT, 0.8)
 		_update_hp_bar()
+		queue_redraw()
 		return
 	
 	# Regular HP damage
 	hp -= amount
-	_audio_manager.play_sfx(AudioManager.SfxType.ENEMY_HIT)
+	if _audio_manager != null:
+		_audio_manager.play_sfx(AudioManager.SfxType.ENEMY_HIT)
 	
 	if hp <= 0:
 		die()
 	
 	_update_hp_bar()
+	queue_redraw()
 
 func _on_shield_broken() -> void:
 	# Shield broken - visual effect
-	_event_bus.notification_requested.emit("Щит врага разрушен!", false)
+	if _event_bus != null:
+		_event_bus.notification_requested.emit("Щит врага разрушен!", false)
 	# Disable aura effects
 	pass
 
 func _on_core_damaged() -> void:
 	# Core damaged - slow down
 	speed *= 0.5
-	_event_bus.notification_requested.emit("Ядро питания врага повреждено!", false)
+	if _event_bus != null:
+		_event_bus.notification_requested.emit("Ядро питания врага повреждено!", false)
 
 func _update_hp_bar() -> void:
+	if hp_bar == null or hp_bar_fill == null:
+		return
 	if max_hp <= 0:
 		hp_bar.visible = false
 		return
@@ -284,20 +296,43 @@ func _update_hp_bar() -> void:
 
 func _update_visual() -> void:
 	# Update collision shape size
-	if collision_shape.shape is CircleShape2D:
-		collision_shape.shape.radius = size / 2
-	elif collision_shape.shape is RectangleShape2D:
-		collision_shape.shape.size = Vector2(size, size)
+	if collision_shape != null and collision_shape.shape != null:
+		if collision_shape.shape is CircleShape2D:
+			collision_shape.shape.radius = size / 2
+		elif collision_shape.shape is RectangleShape2D:
+			collision_shape.shape.size = Vector2(size, size)
+	queue_redraw()
+
+func _draw() -> void:
+	var radius = size * 0.5
+	# Body
+	draw_circle(Vector2.ZERO, radius, body_color)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color("07313c"), 1.5)
+	# Eyes
+	var eye_offset_x = radius * 0.35
+	var eye_offset_y = -radius * 0.2
+	var eye_r = maxf(1.5, radius * 0.15)
+	draw_circle(Vector2(-eye_offset_x, eye_offset_y), eye_r, Color("07313c"))
+	draw_circle(Vector2(eye_offset_x, eye_offset_y), eye_r, Color("07313c"))
+	# Boss core highlight
+	if is_boss:
+		draw_arc(Vector2.ZERO, radius * 0.55, 0.0, TAU, 16, Color("f8f5a2"), 1.5)
+	# Shield ring
+	if shield_active and shield_hp > 0:
+		draw_arc(Vector2.ZERO, radius + 3.0, 0.0, TAU, 24, Color("64e9f4"), 2.0)
 
 func die() -> void:
 	hp = 0
 	velocity = Vector2.ZERO
 	
 	# Rewards
-	_game_state.add_credits(credit_reward)
-	_event_bus.enemy_killed.emit(enemy_id, global_position)
-	_event_bus.notification_requested.emit("Враг уничтожен: +%d кредитов" % credit_reward, false)
-	_audio_manager.play_sfx(AudioManager.SfxType.ENEMY_DEATH)
+	if _game_state != null:
+		_game_state.add_credits(credit_reward)
+	if _event_bus != null:
+		_event_bus.enemy_killed.emit(enemy_id, global_position)
+		_event_bus.notification_requested.emit("Враг уничтожен: +%d кредитов" % credit_reward, false)
+	if _audio_manager != null:
+		_audio_manager.play_sfx(AudioManager.SfxType.ENEMY_DEATH)
 	
 	# Drop weapon if boss
 	if is_boss and enemy_data != null and enemy_data.drops_weapon:

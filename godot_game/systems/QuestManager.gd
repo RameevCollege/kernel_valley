@@ -21,7 +21,7 @@ func _on_quest_stage_changed(quest_id: String, stage: int) -> void:
 		active_quests[quest_id]["stage"] = stage
 		EventBus.notification_requested.emit("Квест '%s': этап %d" % [quest_id, stage], false)
 
-func _on_quest_completed(quest_id: String, rewards: Dictionary) -> void:
+func _on_quest_completed(quest_id: String, _rewards: Dictionary) -> void:
 	if active_quests.has(quest_id):
 		active_quests[quest_id]["completed"] = true
 		EventBus.notification_requested.emit("Квест '%s' завершён!" % quest_id, false)
@@ -46,6 +46,8 @@ func start_quest(quest_id: String) -> bool:
 	return true
 
 func advance_quest(quest_id: String, game_state: GameState) -> bool:
+	if game_state == null:
+		return false
 	if not active_quests.has(quest_id) or active_quests[quest_id]["completed"]:
 		return false
 	
@@ -68,12 +70,12 @@ func _check_stage_requirements(quest_id: String, stage: int, game_state: GameSta
 	match quest_id:
 		"generator":
 			match stage:
-				1:  # Talk to mechanic
-					return true  # Just talking
-				2:  # Bring 2 patches + 5 credits
-					return game_state.patches >= 2 and game_state.credits >= 5
-				3:  # Complete
-					return game_state.quest_generator_done
+				1:  # Bring 2 patches + 5 credits
+					if game_state.patches >= 2 and game_state.credits >= 5:
+						game_state.patches -= 2
+						game_state.credits -= 5
+						return true
+					return false
 		"main":
 			# Main quest: 3 terminals, 3 bugs, helper, home upgrade, 3 patches
 			return false  # Checked separately
@@ -83,7 +85,7 @@ func _check_stage_requirements(quest_id: String, stage: int, game_state: GameSta
 func _is_quest_complete(quest_id: String, stage: int) -> bool:
 	match quest_id:
 		"generator":
-			return stage >= 3
+			return stage >= 1
 		"main":
 			return stage >= 5
 	return false
@@ -107,6 +109,8 @@ func _complete_quest(quest_id: String, game_state: GameState) -> void:
 	EventBus.quest_completed.emit(quest_id, rewards)
 
 func try_complete_main_quest(game_state: GameState) -> bool:
+	if game_state == null:
+		return false
 	var conditions = [
 		game_state.solved_terminals.size() >= 3,
 		game_state.killed >= 3,
@@ -134,6 +138,8 @@ func get_quest_progress(quest_id: String) -> Dictionary:
 	return active_quests[quest_id].duplicate()
 
 func can_interact_with_npc(npc_id: String, game_state: GameState) -> Dictionary:
+	if game_state == null:
+		return {"can_talk": false, "quests": []}
 	# Returns available quest interactions for NPC
 	var result = {"can_talk": true, "quests": []}
 	

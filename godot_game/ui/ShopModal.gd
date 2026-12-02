@@ -6,7 +6,17 @@ class_name ShopModal
 
 func _ready() -> void:
 	title_label.text = "СЕЛЬПО"
+	close_requested.connect(_close_modal)
 	_populate()
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_close_modal()
+		get_viewport().set_input_as_handled()
+
+func _close_modal() -> void:
+	hide()
+	queue_free()
 
 func _populate() -> void:
 	for child in content_vbox.get_children():
@@ -27,10 +37,12 @@ func _populate() -> void:
 		if GameState.corn <= 0:
 			EventBus.notification_requested.emit("Урожая пока нет", true)
 		else:
-			var earned = GameState.corn * 5
+			var sold_corn := GameState.corn
+			var earned := sold_corn * 5
 			GameState.add_credits(earned)
 			GameState.corn = 0
-			EventBus.notification_requested.emit("Продано %d кукурузы за %d кредитов" % [GameState.corn, earned], false)
+			EventBus.resources_changed.emit(GameState.credits, GameState.corn, GameState.patches, GameState.chips, GameState.seeds)
+			EventBus.notification_requested.emit("Продано %d кукурузы за %d кредитов" % [sold_corn, earned], false)
 		_populate()
 	)
 	content_vbox.add_child(sell_btn)
@@ -90,7 +102,7 @@ func _populate() -> void:
 	content_vbox.add_child(repair_btn)
 	
 	# Close
-	var close_btn = _create_button("Назад", func(): hide())
+	var close_btn = _create_button("Закрыть", _close_modal)
 	content_vbox.add_child(close_btn)
 
 func _create_button(text: String, callback: Callable) -> Button:

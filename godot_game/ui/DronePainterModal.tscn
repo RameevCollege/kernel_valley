@@ -1,111 +1,140 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/DronePainterModal.gd" id="1"]
-[ext_resource type="Script" path="res://autoload/EventBus.gd" id="2"]
-[ext_resource type="Script" path="res://autoload/GameState.gd" id="3"]
+[ext_resource type="Theme" path="res://assets/ui/kernel_theme.tres" id="2"]
 
 [node name="DronePainterModal" type="Window"]
 title = "Планшет рисования дронов"
-modal = true
-close_requested.connect("close")
+size = Vector2i(780, 560)
+visible = false
+exclusive = true
+theme = ExtResource("2")
+script = ExtResource("1")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
 [node name="TitleLabel" type="Label" parent="VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "ПЛАНШЕТ РИСОВАНИЯ ДРОНОВ 16×16"
-add_theme_font_size_override("font_size", 20)
-add_theme_color_override("font_color", Color("64ecff"))
+theme_override_font_sizes/font_size = 18
 
 [node name="CloseButton" type="Button" parent="VBoxContainer/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 36)
 text = "✕"
-custom_minimum_size = Vector2(40, 40)
-pressed.connect("_close")
 
 [node name="MainContent" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 16
 
-[node name="CanvasArea" type="VBoxContainer" parent="MainContent"]
+[node name="CanvasArea" type="VBoxContainer" parent="VBoxContainer/MainContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
-[node name="Palette" type="HBoxContainer" parent="CanvasArea"]
-[node name="PaletteLabel" type="Label" parent="CanvasArea/Palette"]
+[node name="Palette" type="HBoxContainer" parent="VBoxContainer/MainContent/CanvasArea"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PaletteLabel" type="Label" parent="VBoxContainer/MainContent/CanvasArea/Palette"]
+layout_mode = 2
 text = "Палитра:"
-add_theme_font_size_override("font_size", 14)
-add_theme_color_override("font_color", Color("c3dce3"))
 
-[node name="ColorButtons" type="HBoxContainer" parent="CanvasArea/Palette"]
+[node name="ColorButtons" type="HBoxContainer" parent="VBoxContainer/MainContent/CanvasArea/Palette"]
+layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="GridContainer" type="GridContainer" parent="CanvasArea"]
+[node name="GridContainer" type="GridContainer" parent="VBoxContainer/MainContent/CanvasArea"]
+layout_mode = 2
 columns = 16
+theme_override_constants/h_separation = 1
+theme_override_constants/v_separation = 1
 
-[node name="StatsPanel" type="VBoxContainer" parent="CanvasArea"]
-size_flags_horizontal = 2
+[node name="RightPanel" type="VBoxContainer" parent="VBoxContainer/MainContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
-[node name="StatsTitle" type="Label" parent="CanvasArea/StatsPanel"]
-text = "ХАРАКТЕРИСТИКИ:"
-add_theme_font_size_override("font_size", 14)
-add_theme_color_override("font_color", Color("c3dce3"))
-
-[node name="SpeedLabel" type="Label" parent="CanvasArea/StatsPanel"]
-text = "Скорость: 60"
-add_theme_font_size_override("font_size", 13)
-add_theme_color_override("font_color", Color("7199F1"))
-
-[node name="ArmorLabel" type="Label" parent="CanvasArea/StatsPanel"]
-text = "Броня: 10"
-add_theme_font_size_override("font_size", 13)
-add_theme_color_override("font_color", Color("64748B"))
-
-[node name="CarryLabel" type="Label" parent="CanvasArea/StatsPanel"]
-text = "Грузоподъёмность: 1"
-add_theme_font_size_override("font_size", 13)
-add_theme_color_override("font_color", Color("4ADE80"))
-
-[node name="DamageLabel" type="Label" parent="CanvasArea/StatsPanel"]
-text = "Урон: 2.0"
-add_theme_font_size_override("font_size", 13)
-add_theme_color_override("font_color", Color("EFFE74"))
-
-[node name="RoleSelector" type="HBoxContainer" parent="CanvasArea/StatsPanel"]
-[node name="RoleLabel" type="Label" parent="CanvasArea/StatsPanel/RoleSelector"]
-text = "Роль:"
-add_theme_font_size_override("font_size", 13)
-add_theme_color_override("font_color", Color("c3dce3"))
-
-[node name="RoleButtons" type="HBoxContainer" parent="CanvasArea/StatsPanel/RoleSelector"]
-
-[node name="CostLabel" type="Label" parent="CanvasArea/StatsPanel"]
-text = "Стоимость: 12 ч."
-add_theme_font_size_override("font_size", 13)
-add_theme_color_override("font_color", Color("ffe082"))
-
-[node name="CompileButton" type="Button" parent="CanvasArea/StatsPanel"]
-text = "СКОМПИЛИРОВАТЬ ДРОНА"
-custom_minimum_size = Vector2(0, 50)
-pressed.connect("_compile_drone")
-
-[node name="RightPanel" type="VBoxContainer" parent="MainContent"]
-size_flags_horizontal = 2
-
-[node name="PreviewTitle" type="Label" parent="RightPanel"]
+[node name="PreviewTitle" type="Label" parent="VBoxContainer/MainContent/RightPanel"]
+layout_mode = 2
 text = "ПРЕДВАРИТЕЛЬНЫЙ ПРОСМОТР"
-add_theme_font_size_override("font_size", 14)
-add_theme_color_override("font_color", Color("c3dce3"))
 
-[node name="PreviewArea" type="TextureRect" parent="RightPanel"]
-custom_minimum_size = Vector2(256, 256)
-expand_mode = 2
-stretch_mode = 1
+[node name="PreviewArea" type="TextureRect" parent="VBoxContainer/MainContent/RightPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 160)
+expand_mode = 1
+stretch_mode = 5
 
-[node name="PreviewLabel" type="Label" parent="RightPanel"]
+[node name="PreviewLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel"]
+layout_mode = 2
 text = "Нарисуй дрона слева"
-add_theme_font_size_override("font_size", 12)
-add_theme_color_override("font_color", Color("96b8c5"))
 horizontal_alignment = 1
 
-[node name="HelpText" type="Label" parent="RightPanel"]
-text = "ЛКМ - рисовать | ПКМ - ластик\nСиний (#7199F1) - Скорость\nСерый (#64748B) - Броня\nЗелёный (#4ADE80) - Грузоподъёмность\nЖёлтый (#EFFE74) - Урон\nТёмный (#1E293B) - Контур"
-add_theme_font_size_override("font_size", 12)
-add_theme_color_override("font_color", Color("96b8c5"))
-autowrap_mode = 1
-custom_minimum_size = Vector2(280, 0)
+[node name="StatsPanel" type="VBoxContainer" parent="VBoxContainer/MainContent/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="StatsTitle" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+text = "ХАРАКТЕРИСТИКИ:"
+
+[node name="SpeedLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+text = "Скорость: 60"
+
+[node name="ArmorLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+text = "Броня: 10"
+
+[node name="CarryLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+text = "Грузоподъёмность: 1"
+
+[node name="DamageLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+text = "Урон: 2.0"
+
+[node name="RoleSelector" type="HBoxContainer" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RoleLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel/RoleSelector"]
+layout_mode = 2
+text = "Роль:"
+
+[node name="RoleButtons" type="HBoxContainer" parent="VBoxContainer/MainContent/RightPanel/StatsPanel/RoleSelector"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CostLabel" type="Label" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+text = "Стоимость: 12 ч."
+
+[node name="CompileButton" type="Button" parent="VBoxContainer/MainContent/RightPanel/StatsPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "СКОМПИЛИРОВАТЬ ДРОНА"
+
+[node name="HelpText" type="Label" parent="VBoxContainer/MainContent/RightPanel"]
+layout_mode = 2
+text = "ЛКМ - рисовать | ПКМ - ластик
+Синий - Скорость | Серый - Броня
+Зелёный - Груз | Жёлтый - Урон"
+autowrap_mode = 3

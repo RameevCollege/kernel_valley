@@ -242,7 +242,7 @@ func to_dict() -> Dictionary:
 		"quest_generator_started": quest_generator_started,
 		"quest_generator_done": quest_generator_done,
 		"solved_terminals": solved_terminals,
-		"drone_pixels": drone_pixels,
+		"drone_pixels": Array(drone_pixels),
 		"drones_owned": drones_owned,
 		"conveyor_nodes": conveyor_nodes,
 		"factory_recipes": factory_recipes,
@@ -253,24 +253,54 @@ func to_dict() -> Dictionary:
 		"llm_timeout": llm_timeout,
 	}
 
+func _assign_int_array(target: Array[int], raw: Variant) -> void:
+	if not (raw is Array):
+		return
+	var copy: Array = (raw as Array).duplicate()
+	target.clear()
+	for item in copy:
+		if typeof(item) in [TYPE_INT, TYPE_FLOAT]:
+			target.append(int(item))
+
+func _assign_bool_array(target: Array[bool], raw: Variant) -> void:
+	if not (raw is Array):
+		return
+	var copy: Array = (raw as Array).duplicate()
+	target.clear()
+	for item in copy:
+		target.append(bool(item))
+
+func _assign_dict_array(target: Array[Dictionary], raw: Variant) -> void:
+	if not (raw is Array):
+		return
+	var copy: Array = (raw as Array).duplicate()
+	target.clear()
+	for item in copy:
+		if item is Dictionary:
+			target.append(item)
+
 func from_dict(data: Dictionary) -> void:
 	version = int(data.get("version", version))
 	seed = int(data.get("seed", seed))
 	game_time = float(data.get("game_time", game_time))
-	var pos = data.get("player_position", [7.5, 8.5])
-	player_position = Vector2(float(pos[0]), float(pos[1]))
+	var pos = data.get("player_position", [player_position.x, player_position.y])
+	if pos is Array and pos.size() >= 2:
+		player_position = Vector2(float(pos[0]), float(pos[1]))
 	player_hp = float(data.get("player_hp", player_hp))
 	player_max_hp = float(data.get("player_max_hp", player_max_hp))
-	var face = data.get("player_face", [0, 1])
-	player_face = Vector2i(int(face[0]), int(face[1]))
+	var face = data.get("player_face", [player_face.x, player_face.y])
+	if face is Array and face.size() >= 2:
+		player_face = Vector2i(int(face[0]), int(face[1]))
 	player_invincibility = float(data.get("player_invincibility", player_invincibility))
 	cpu_hp = float(data.get("cpu_hp", cpu_hp))
 	gpu_hp = float(data.get("gpu_hp", gpu_hp))
 	power_hp = float(data.get("power_hp", power_hp))
 	hero_class = int(data.get("hero_class", hero_class))
-	hero_owned = data.get("hero_owned", hero_owned)
+	if data.has("hero_owned"):
+		_assign_int_array(hero_owned, data["hero_owned"])
 	weapon_index = int(data.get("weapon_index", weapon_index))
-	weapons_owned = data.get("weapons_owned", weapons_owned)
+	if data.has("weapons_owned"):
+		_assign_int_array(weapons_owned, data["weapons_owned"])
 	credits = int(data.get("credits", credits))
 	corn = int(data.get("corn", corn))
 	patches = int(data.get("patches", patches))
@@ -284,11 +314,17 @@ func from_dict(data: Dictionary) -> void:
 	spawn_timer = float(data.get("spawn_timer", spawn_timer))
 	difficulty = int(data.get("difficulty", difficulty))
 	biome_index = int(data.get("biome_index", biome_index))
-	unlocked_plots = data.get("unlocked_plots", unlocked_plots)
-	plot_buildings = data.get("plot_buildings", plot_buildings)
-	tiles = data.get("tiles", tiles)
-	enemies = data.get("enemies", enemies)
-	projectiles = data.get("projectiles", projectiles)
+	if data.has("unlocked_plots"):
+		_assign_bool_array(unlocked_plots, data["unlocked_plots"])
+	if data.has("plot_buildings"):
+		_assign_int_array(plot_buildings, data["plot_buildings"])
+	var raw_tiles = data.get("tiles", tiles)
+	if raw_tiles is Dictionary:
+		tiles = raw_tiles
+	if data.has("enemies"):
+		_assign_dict_array(enemies, data["enemies"])
+	if data.has("projectiles"):
+		_assign_dict_array(projectiles, data["projectiles"])
 	house_hp = float(data.get("house_hp", house_hp))
 	house_max_hp = float(data.get("house_max_hp", house_max_hp))
 	planted = int(data.get("planted", planted))
@@ -297,11 +333,25 @@ func from_dict(data: Dictionary) -> void:
 	wave_victory = bool(data.get("wave_victory", wave_victory))
 	quest_generator_started = bool(data.get("quest_generator_started", quest_generator_started))
 	quest_generator_done = bool(data.get("quest_generator_done", quest_generator_done))
-	solved_terminals = data.get("solved_terminals", solved_terminals)
-	drone_pixels = PackedByteArray(data.get("drone_pixels", drone_pixels))
+	if data.has("solved_terminals"):
+		_assign_int_array(solved_terminals, data["solved_terminals"])
+	if data.has("drone_pixels"):
+		var raw_pixels = data["drone_pixels"]
+		if raw_pixels is PackedByteArray:
+			drone_pixels = raw_pixels
+		elif raw_pixels is Array:
+			var bytes := PackedByteArray()
+			for b in raw_pixels:
+				if typeof(b) in [TYPE_INT, TYPE_FLOAT]:
+					bytes.append(clampi(int(b), 0, 255))
+			drone_pixels = bytes
 	drones_owned = int(data.get("drones_owned", drones_owned))
-	conveyor_nodes = data.get("conveyor_nodes", conveyor_nodes)
-	factory_recipes = data.get("factory_recipes", factory_recipes)
+	var raw_conveyors = data.get("conveyor_nodes", conveyor_nodes)
+	if raw_conveyors is Dictionary:
+		conveyor_nodes = raw_conveyors
+	var raw_recipes = data.get("factory_recipes", factory_recipes)
+	if raw_recipes is Dictionary:
+		factory_recipes = raw_recipes
 	last_save_time = int(data.get("last_save_time", last_save_time))
 	idle_mode_enabled = bool(data.get("idle_mode_enabled", idle_mode_enabled))
 	llm_endpoint = str(data.get("llm_endpoint", llm_endpoint))

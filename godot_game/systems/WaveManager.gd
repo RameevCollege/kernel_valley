@@ -1,8 +1,7 @@
 extends Node
 class_name WaveManager
 
-@onready var _enemy_data: Resource = preload("res://data/definitions/EnemyData.gd")
-var _enemy_base_script = preload("res://entities/enemies/EnemyBase.gd")
+const EnemyDataScript = preload("res://data/definitions/EnemyData.gd")
 
 var phase: String = "day"
 var day: int = 1
@@ -18,6 +17,8 @@ var _modifiers: Dictionary = {}
 
 func _ready() -> void:
 	_world = get_tree().get_first_node_in_group("world")
+	if _world == null:
+		_world = get_parent()
 	
 	EventBus.wave_difficulty_modified.connect(_on_difficulty_modified)
 	EventBus.phase_changed.connect(_on_phase_changed)
@@ -64,7 +65,7 @@ func _start_wave() -> void:
 	
 	# Calculate spawn count based on wave and difficulty
 	var base_spawn = 6 + wave * 2
-	var difficulty = GameState.difficulty
+	var difficulty = clampi(GameState.difficulty, 0, _difficulty_multipliers.size() - 1)
 	var mult = _difficulty_multipliers[difficulty] * _wave_difficulty_modifier
 	raid_spawn = min(60, int(base_spawn * mult))
 	
@@ -106,15 +107,20 @@ func _spawn_enemy() -> void:
 	var spawn_y = randf_range(3.0, 17.0) * GameState.TILE_SIZE
 	enemy.global_position = Vector2(spawn_x, spawn_y)
 	
-	# Initialize enemy
+	var parent_node: Node = _world if _world != null else get_parent()
+	if parent_node == null:
+		enemy.queue_free()
+		return
+	parent_node.add_child(enemy)
+	
+	# Initialize enemy after add_child so @onready vars are ready
 	var enemy_data = _get_enemy_data(enemy_type)
 	enemy.initialize(enemy_data, wave, GameState.difficulty)
 	
-	_world.add_child(enemy)
 	EventBus.enemy_spawned.emit(enemy)
 
 func _get_enemy_data(enemy_type: String) -> Resource:
-	var data = _enemy_data.new()
+	var data = EnemyDataScript.new()
 	match enemy_type:
 		"BugThief":
 			data.enemy_id = "thief"
@@ -169,13 +175,13 @@ func _get_enemy_data(enemy_type: String) -> Resource:
 	return data
 
 func _get_living_enemies() -> Array[Node2D]:
-	var enemies = []
-	var world = _world
+	var enemies: Array[Node2D] = []
+	var world: Node = _world if _world != null else get_parent()
 	if world == null:
 		return enemies
 	
 	for child in world.get_children():
-		if child.is_in_group("enemy"):
+		if child is Node2D and not child.is_queued_for_deletion() and child.is_in_group("enemy"):
 			enemies.append(child)
 	
 	return enemies
@@ -186,7 +192,7 @@ func _end_wave() -> void:
 	
 	# Day duration based on difficulty
 	var day_durations = [95.0, 75.0, 65.0, 55.0]
-	phase_time = day_durations[GameState.difficulty]
+	phase_time = day_durations[clampi(GameState.difficulty, 0, day_durations.size() - 1)]
 	
 	# Wave rewards
 	GameState.add_credits(10 + wave * 6)

@@ -1,6 +1,8 @@
 extends Window
 class_name NPCDialogModal
 
+const KERNEL_THEME := preload("res://assets/ui/kernel_theme.tres")
+
 var current_npc_id: String = ""
 var current_npc_name: String = ""
 var current_npc_role: String = ""
@@ -9,14 +11,22 @@ var llm_client: Node
 @onready var npc_name_label: Label = $VBoxContainer/Header/NPCNameLabel
 @onready var npc_role_label: Label = $VBoxContainer/Header/NPCRoleLabel
 @onready var connection_status: Label = $VBoxContainer/Header/ConnectionStatus
+@onready var close_button: Button = $VBoxContainer/Header/CloseButton
 @onready var chat_vbox: VBoxContainer = $VBoxContainer/ChatContainer/ChatVBox
 @onready var message_input: LineEdit = $VBoxContainer/InputArea/MessageInput
 @onready var send_button: Button = $VBoxContainer/InputArea/SendButton
+@onready var settings_button: Button = $VBoxContainer/InputArea/SettingsButton
 
 func _ready() -> void:
 	llm_client = preload("res://systems/LLMClient.gd").new()
 	add_child(llm_client)
 	llm_client.reply_received.connect(_on_reply_received)
+	
+	close_requested.connect(close)
+	close_button.pressed.connect(close)
+	send_button.pressed.connect(_send_message)
+	settings_button.pressed.connect(_open_llm_settings)
+	message_input.text_submitted.connect(func(_t: String): _send_message())
 	
 	EventBus.open_npc_dialog.connect(_open_dialog)
 	EventBus.llm_fallback_used.connect(_on_fallback_used)
@@ -28,6 +38,11 @@ func _ready() -> void:
 	
 	# Test connection on start
 	call_deferred("_test_llm_connection")
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		close()
+		get_viewport().set_input_as_handled()
 
 func _test_llm_connection() -> void:
 	llm_client.test_connection()
@@ -137,12 +152,21 @@ func _on_input_gui_input(event: InputEvent) -> void:
 		_send_message()
 
 func _open_llm_settings() -> void:
-	# Open LLM settings dialog
 	var dialog = Window.new()
 	dialog.title = "Настройки LLM"
-	dialog.modal = true
+	dialog.size = Vector2i(480, 320)
+	dialog.exclusive = true
+	dialog.theme = KERNEL_THEME
+	dialog.close_requested.connect(func(): dialog.hide(); dialog.queue_free())
+	add_child(dialog)
 	
 	var vbox = VBoxContainer.new()
+	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vbox.offset_left = 12
+	vbox.offset_top = 12
+	vbox.offset_right = -12
+	vbox.offset_bottom = -12
+	vbox.add_theme_constant_override("separation", 8)
 	dialog.add_child(vbox)
 	
 	var endpoint_label = Label.new()
@@ -197,13 +221,14 @@ func _open_llm_settings() -> void:
 		GameState.llm_timeout = timeout_input.value
 		
 		dialog.hide()
+		dialog.queue_free()
 		EventBus.notification_requested.emit("Настройки LLM сохранены", false)
 	)
 	btn_row.add_child(save_btn)
 	
 	var cancel_btn = Button.new()
 	cancel_btn.text = "Отмена"
-	cancel_btn.pressed.connect(func(): dialog.hide())
+	cancel_btn.pressed.connect(func(): dialog.hide(); dialog.queue_free())
 	btn_row.add_child(cancel_btn)
 	
 	dialog.popup_centered()
