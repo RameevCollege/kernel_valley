@@ -33,7 +33,7 @@ var _toast_seq: int = 0
 var _quest_collapsed: bool = false
 var _minimap_timer: float = 0.0
 
-const TOOLS: Array[String] = ["Рука", "Конвейер (R)", "Турель", "Оружие", "Снести", "Завод"]
+const TOOLS: Array[String] = ["Рука", "Конвейер (R)", "Турель", "Оружие", "Снести", "Завод", "Антивирус"]
 const ACTIONS: Array[Dictionary] = [
 	{"text": "B Магазин", "action": "shop"},
 	{"text": "L Земля", "action": "land"},

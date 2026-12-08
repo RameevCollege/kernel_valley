@@ -66,6 +66,7 @@ const BuildAtlas: Dictionary = {
 	"BELT": Vector2i(9, 0),
 	"FACTORY": Vector2i(10, 0),
 	"TURRET": Vector2i(11, 0),
+	"ANTIVIRUS": Vector2i(1, 1),
 	"MINER": Vector2i(12, 0),
 	"TOWER": Vector2i(13, 0),
 	"SEED_SHOP": Vector2i(14, 0),
@@ -162,6 +163,7 @@ func _create_atlas_texture() -> ImageTexture:
 	
 	# Decor tiles (row 1)
 	_draw_tile(image, DecorAtlas["TREE"].x, DecorAtlas["TREE"].y, Color("1d4a3a"))
+	_draw_tile(image, 1, 1, Color("1a4a2a"))
 	
 	return ImageTexture.create_from_image(image)
 
@@ -289,7 +291,7 @@ func _sync_walkability() -> void:
 			
 			if build_layer.get_cell_source_id(cell) != -1:
 				var atlas := build_layer.get_cell_atlas_coords(cell)
-				if atlas == BuildAtlas["FACTORY"] or atlas == BuildAtlas["HOUSE"] or atlas == BuildAtlas["SHOP"] or atlas == BuildAtlas["WORKSHOP"]:
+				if atlas == BuildAtlas["FACTORY"] or atlas == BuildAtlas["HOUSE"] or atlas == BuildAtlas["SHOP"] or atlas == BuildAtlas["WORKSHOP"] or atlas == BuildAtlas["ANTIVIRUS"]:
 					is_solid = true
 				elif cell == bunker_position:
 					is_solid = true
@@ -694,6 +696,11 @@ func _draw_automation_nodes() -> void:
 				draw_circle(center, 7.0, Color("ef4444"))
 				if int(node.get("ammo_buffer", 0)) > 0:
 					draw_circle(pos + Vector2(TILE_SIZE - 7, 7), 3.0, Color("facc15"))
+			"antivirus":
+				draw_rect(Rect2(pos + Vector2(3, 3), Vector2(TILE_SIZE - 6, TILE_SIZE - 6)), Color("0a2a1a"), true)
+				draw_rect(Rect2(pos + Vector2(3, 3), Vector2(TILE_SIZE - 6, TILE_SIZE - 6)), Color("4ade80"), false, 1.5)
+				draw_circle(center, 7.0, Color("22c55e"))
+				draw_arc(center, 28.0, 0.0, TAU, 24, Color(0.2, 0.9, 0.4, 0.35), 1.5)
 
 func _draw_fixed_structures(font: Font, accent: Color) -> void:
 	# House (4,4,3,2)

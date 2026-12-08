@@ -11,6 +11,7 @@ var automation_manager: Node = null
 var wave_manager: Node = null
 var quest_manager: Node = null
 var llm_client: Node = null
+var _antivirus_stations: Array[Node] = []
 
 var _game_started: bool = false
 var _paused: bool = false
@@ -178,6 +179,14 @@ func _apply_loaded_state() -> void:
 		if GameState.plot_buildings[i] >= 0:
 			_place_plot_building(i, GameState.plot_buildings[i])
 	
+	# Spawn antivirus stations from saved state
+	for key in GameState.conveyor_nodes:
+		var node = GameState.conveyor_nodes[key]
+		if node.get("type", "") == "antivirus":
+			var parts = key.split(",")
+			var cell = Vector2i(int(parts[0]), int(parts[1]))
+			_spawn_antivirus_station(cell)
+	
 	wave_manager.day = GameState.day
 	wave_manager.wave = GameState.wave
 	wave_manager.phase = GameState.phase
@@ -257,7 +266,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action("move_up") or event.is_action("move_down") or event.is_action("move_left") or event.is_action("move_right"):
 			_clear_move_path()
 		
-		# Tool selection 1-6
+		# Tool selection 1-5
 		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
 			var tool: int = event.keycode - KEY_1
 			if hud != null:
@@ -269,6 +278,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				for i in range(hud.tool_buttons.size()):
 					hud.tool_buttons[i].button_pressed = false
 			EventBus.notification_requested.emit("Инструмент: Завод (8 кр)", false)
+		elif event.keycode == KEY_7:
+			if hud != null:
+				hud._on_tool_selected(6)
+			EventBus.notification_requested.emit("Инструмент: Антивирус (30 кр)", false)
 		elif event.keycode == KEY_B:
 			if hud != null:
 				hud._show_shop()
@@ -414,6 +427,8 @@ func _handle_world_click(world_pos: Vector2) -> void:
 			_handle_belt_tool(cell, tile, tile_key)
 		2:  # Turret
 			_handle_turret_tool(cell, tile, tile_key)
+		6:  # Antivirus
+			_handle_antivirus_tool(cell, tile, tile_key)
 		3:  # Shoot - handled by player
 			pass
 		4:  # Demolish
@@ -514,6 +529,32 @@ func _handle_turret_tool(cell: Vector2i, tile: Dictionary, tile_key: String) -> 
 	AudioManager.play_sfx(AudioManager.SfxType.BUILD)
 	world_grid.queue_redraw()
 
+func _handle_antivirus_tool(cell: Vector2i, tile: Dictionary, tile_key: String) -> void:
+	if tile["build"] != "" or tile.get("growth", -1.0) >= 0:
+		EventBus.notification_requested.emit("Клетка занята", true)
+		return
+	
+	if not GameState.spend_credits(30):
+		EventBus.notification_requested.emit("Не хватает кредитов (нужно 30)", true)
+		return
+	
+	tile["build"] = "antivirus"
+	GameState.tiles[tile_key] = tile
+	GameState.conveyor_nodes[tile_key] = {"type": "antivirus"}
+	world_grid.build_layer.set_cell(cell, 0, world_grid.BuildAtlas["ANTIVIRUS"])
+	_spawn_antivirus_station(cell)
+	world_grid._sync_walkability()
+	
+	EventBus.notification_requested.emit("Антивирусная станция установлена", false)
+	AudioManager.play_sfx(AudioManager.SfxType.BUILD)
+	world_grid.queue_redraw()
+
+func _spawn_antivirus_station(cell: Vector2i) -> void:
+	var station = preload("res://entities/buildings/AntivirusStation.tscn").instantiate()
+	station.global_position = world_grid.cell_to_world(cell) + Vector2(GameState.TILE_SIZE * 0.5, GameState.TILE_SIZE * 0.5)
+	add_child(station)
+	_antivirus_stations.append(station)
+
 func _handle_demolish_tool(cell: Vector2i, tile: Dictionary, tile_key: String) -> void:
 	if tile["build"] != "":
 		tile["build"] = ""
@@ -523,6 +564,14 @@ func _handle_demolish_tool(cell: Vector2i, tile: Dictionary, tile_key: String) -
 			GameState.conveyor_nodes.erase(tile_key)
 		if GameState.factory_recipes.has(tile_key):
 			GameState.factory_recipes.erase(tile_key)
+		
+		# Remove antivirus station node if present
+		if _antivirus_stations.size() > 0:
+			for i in range(_antivirus_stations.size() - 1, -1, -1):
+				var st = _antivirus_stations[i]
+				if is_instance_valid(st) and world_grid.world_to_cell(st.global_position) == cell:
+					st.queue_free()
+					_antivirus_stations.remove_at(i)
 		
 		EventBus.notification_requested.emit("Постройка убрана", false)
 		AudioManager.play_sfx(AudioManager.SfxType.DEMOLISH)
