@@ -113,64 +113,24 @@
     ::-webkit-scrollbar-thumb { background: #7199F1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #2149A1; }
   </style>
+  <link rel="stylesheet" href="assets/site-shell.css">
 </head>
-<body class="min-h-screen flex flex-col selection:bg-rameev-lime selection:text-rameev-dark">
+<body class="min-h-screen flex flex-col selection:bg-rameev-lime selection:text-rameev-dark" data-kv-page="sprint2">
 
-  <!-- ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ + БЛИЦ-ТАЙМЕР ПИТЧИНГА -->
-  <header class="sticky top-0 z-50 bg-rameev-dark/95 backdrop-blur-md border-b border-white/10 text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Логотип и название встречи -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-rameev-blue flex items-center justify-center text-rameev-dark font-black text-lg shadow-inner">
-          <i class="fa-solid fa-gamepad"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-rameev-lime text-rameev-dark font-bold">Встреча №2</span>
-            <span class="text-xs text-gray-300 hidden sm:inline">Колледж им. Б. Рамеева</span>
-          </div>
-          <h1 class="text-sm sm:text-base font-bold leading-tight text-white">Инди-студия: «Kernel Valley» &amp; Магия Git</h1>
-        </div>
-      </div>
-
-      <!-- Быстрые вкладки по этапам занятия -->
-      <nav class="hidden lg:flex items-center gap-1.5 bg-white/5 p-1.5 rounded-xl border border-white/10 text-xs font-semibold">
-        <a href="#sec-pitch" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition flex items-center gap-1.5 text-gray-200 hover:text-white">
-          <i class="fa-solid fa-microphone-lines text-rameev-lime"></i> 1. Питчинг MVP (12)
-        </a>
-        <a href="#sec-cartoons" class="px-3 py-1.5 rounded-lg bg-rameev-blue/25 text-rameev-lime border border-rameev-blue/40 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-film"></i> 2. Интерактивные мультики (4)
-        </a>
-        <a href="#sec-dictionary" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition flex items-center gap-1.5 text-gray-200 hover:text-white">
-          <i class="fa-solid fa-book-journal-whills text-rameev-blue"></i> 3. Словарь &amp; Отделы
-        </a>
-        <a href="#sec-sandbox" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition flex items-center gap-1.5 text-gray-200 hover:text-white">
-          <i class="fa-solid fa-code-branch text-emerald-400"></i> 4. Тренажёр &amp; ДЗ
-        </a>
-      </nav>
-
-      <!-- Мини-пульт таймера выступления студента (2:00) и ссылка на хаб -->
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 hover:text-white text-xs font-bold border border-white/15 transition flex items-center gap-1.5" title="Ко всем спринтам">
-          <i class="fa-solid fa-layer-group text-rameev-lime"></i> <span class="hidden sm:inline">Все спринты</span>
-        </a>
-        <div class="flex items-center gap-2 bg-[#161B26] px-3 py-1.5 rounded-xl border border-white/15">
-        <div class="text-right">
-          <div id="pitch-speaker-label" class="text-[10px] font-mono text-gray-400 truncate max-w-[130px]">Таймер питча (2 мин)</div>
-          <div id="pitch-timer-display" class="font-mono text-base font-bold text-rameev-lime leading-none">02:00</div>
-        </div>
-        <button onclick="togglePitchTimer()" id="pitch-timer-btn" class="px-2.5 py-1.5 rounded-lg bg-rameev-blue hover:bg-rameev-ink text-white text-xs font-bold transition flex items-center gap-1" title="Старт/Пауза таймера питча">
-          <i class="fa-solid fa-play" id="pitch-timer-icon"></i>
-        </button>
-        <button onclick="resetPitchTimer()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gray-300 text-xs transition" title="Сбросить на 02:00">
-          <i class="fa-solid fa-rotate-left"></i>
-        </button>
-        </div>
-      </div>
-
+  <div id="kv-header-mount"></div>
+  <!-- Мини-пульт таймера выступления переносится в слот общей навигации -->
+  <div data-kv-slot-source class="flex items-center gap-2 bg-[#161B26] text-white px-2.5 py-1 rounded-lg border border-white/15">
+    <div class="text-right">
+      <div id="pitch-speaker-label" class="text-[10px] font-mono text-gray-300 truncate max-w-[120px] leading-tight">Таймер питча</div>
+      <div id="pitch-timer-display" class="font-mono text-sm font-bold text-rameev-lime leading-none">02:00</div>
     </div>
-  </header>
+    <button onclick="togglePitchTimer()" id="pitch-timer-btn" class="px-2 py-1 rounded-md bg-rameev-blue hover:bg-rameev-ink text-white text-xs font-bold transition flex items-center gap-1" title="Старт/Пауза таймера питча">
+      <i class="fa-solid fa-play" id="pitch-timer-icon"></i>
+    </button>
+    <button onclick="resetPitchTimer()" class="p-1 rounded-md bg-white/10 hover:bg-white/20 text-gray-300 text-xs transition" title="Сбросить на 02:00">
+      <i class="fa-solid fa-rotate-left"></i>
+    </button>
+  </div>
 
   <!-- ГЛАВНЫЙ КОНТЕНТ -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-12">
@@ -568,19 +528,8 @@
 
   </main>
 
-  <!-- ФУТЕР -->
-  <footer class="bg-rameev-dark text-gray-400 text-xs py-6 border-t border-white/10 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-rameev-lime"></span>
-        <span class="font-semibold text-white">Цифровой колледж им. Башира Рамеева</span>
-        <span>· Кружок «Проектная деятельность: Инди-студия»</span>
-      </div>
-      <div class="font-mono text-gray-400">
-        Подсказка ведущему: клавиши <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white">4</kbd> быстро прокручивают экран к нужному мультику
-      </div>
-    </div>
-  </footer>
+  <div id="kv-footer-mount"></div>
+  <script src="assets/site-shell.js"></script>
 
   <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (ВМЕСТО ALERT) -->
   <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-rameev-dark text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-rameev-lime/40 flex items-center gap-3 max-w-md">

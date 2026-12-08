@@ -1,0 +1,13 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="HPBar" type="Node2D"]
+
+[node name="BG" type="ColorRect" parent="."]
+size = Vector2(30, 4)
+position = Vector2(-15, 0)
+color = Color(0.1, 0.1, 0.1, 0.8)
+
+[node name="Fill" type="ColorRect" parent="."]
+size = Vector2(30, 4)
+position = Vector2(-15, 0)
+color = Color(0.51, 0.91, 0.43, 1.0)

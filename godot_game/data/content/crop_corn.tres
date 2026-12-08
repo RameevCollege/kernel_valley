@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/definitions/CropData.gd" id="1_probe"]
+
+[resource]
+script = ExtResource("1_probe")
+crop_id = "corn"
+display_name = "Крипто-кукуруза"
+description = "Основная культура."
+biome_index = 0
+growth_time = 12.0
+yield_amount = 2
+credit_reward = 3
+seed_cost = 2
+seed_shop_price = 10
+can_grow_on_biomes = Array[int]([0, 1, 2, 3])
+final_crop_color = Color("9ede46")

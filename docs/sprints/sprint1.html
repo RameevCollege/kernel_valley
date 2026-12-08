@@ -189,8 +189,9 @@
         linear-gradient(to bottom, rgba(113, 153, 241, 0.15) 1px, transparent 1px);
     }
   </style>
+  <link rel="stylesheet" href="assets/site-shell.css">
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-kv-page="sprint1">
 
   <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ О КОПИРОВАНИИ (БЕЗ ALERT) -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border border-[#222222] lime-badge transition-all duration-300">
@@ -198,46 +199,12 @@
     <span id="toastText" class="text-sm font-bold">Скопировано в буфер обмена!</span>
   </div>
 
-  <!-- НАВИГАЦИОННАЯ ШАПКА -->
-  <header class="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-surface)] backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Фирменный знак Колледжа и Студии -->
-      <a href="#top" class="flex items-center gap-3 text-decoration-none group">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm mono bg-[#222222] text-[#EFFE74] border border-[#7199F1] shrink-0">
-          КВ
-        </div>
-        <div>
-          <div class="text-xs font-extrabold tracking-wider uppercase" style="color: var(--text-accent);">
-            ЦИФРОВОЙ КОЛЛЕДЖ им. Башира Рамеева
-          </div>
-          <div class="text-sm font-bold flex items-center gap-2">
-            <span>Инди-студия · Kernel Valley</span>
-            <span class="mono text-[11px] px-2 py-0.5 rounded lime-badge">Спринт #1</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Навигация по блокам -->
-      <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold">
-        <a href="#concept" class="px-3 py-2 rounded-lg hover:bg-[var(--bg-surface-2)] transition">Концепт игры</a>
-        <a href="#roster" class="px-3 py-2 rounded-lg hover:bg-[var(--bg-surface-2)] transition">Отделы и списки (12)</a>
-        <a href="#tasks" class="px-3 py-2 rounded-lg hover:bg-[var(--bg-surface-2)] transition">ТЗ на неделю</a>
-        <a href="#prompt-builder" class="px-3 py-2 rounded-lg hover:bg-[var(--bg-surface-2)] transition">Генератор промпта MVP</a>
-        <a href="#roadmap" class="px-3 py-2 rounded-lg hover:bg-[var(--bg-surface-2)] transition">План спринтов</a>
-      </nav>
-
-      <!-- Ссылка на хаб спринтов и переключатель темы (идея со штурма ребят: Тёмная тема + Liquid Glass) -->
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3 py-2 rounded-xl text-xs font-bold border border-[var(--border-color)] bg-[var(--bg-surface-2)] hover:opacity-90 transition" title="Ко всем спринтам">
-          ← Все спринты
-        </a>
-        <button id="themeToggle" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold mono flex items-center gap-2 border border-[var(--border-color)] bg-[var(--bg-surface-2)] hover:opacity-90 transition cursor-pointer">
-          <span id="themeIcon">🌙</span>
-          <span id="themeLabel">Liquid Glass (Тёмная)</span>
-        </button>
-      </div>
-    </div>
-  </header>
+  <div id="kv-header-mount"></div>
+  <!-- Переключатель темы переносится в слот общей навигации -->
+  <button id="themeToggle" data-kv-slot-source type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold mono flex items-center gap-1.5 border border-[var(--border-color)] bg-[var(--bg-surface-2)] hover:opacity-90 transition cursor-pointer">
+    <span id="themeIcon">🌙</span>
+    <span id="themeLabel">Liquid Glass (Тёмная)</span>
+  </button>
 
   <!-- БЛОК 1. ГЛАВНЫЙ БАННЕР + ПЕРСОНАЛЬНЫЙ ФИЛЬТР УЧАСТНИКА -->
   <section id="top" class="hero-banner py-10 sm:py-14">
@@ -787,22 +754,8 @@
 
   </main>
 
-  <!-- ФУТЕР В ФИРМЕННОМ СТИЛЕ КОЛЛЕДЖА -->
-  <footer class="border-t border-[var(--border-color)] bg-[var(--bg-surface)] py-6 mt-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-xs mono bg-[#222222] text-[#EFFE74]">
-          ЦК
-        </div>
-        <div class="text-xs font-bold">
-          ЦИФРОВОЙ КОЛЛЕДЖ им. Башира Рамеева · Проектная деятельность: Инди-студия
-        </div>
-      </div>
-      <div class="mono text-xs" style="color: var(--text-muted);">
-        Проект «Kernel Valley: Урожай багов» · Все 12 участников в деле 🚀
-      </div>
-    </div>
-  </footer>
+  <div id="kv-footer-mount"></div>
+  <script src="assets/site-shell.js"></script>
 
   <!-- СКРИПТ ИНТЕРАКТИВНОСТИ -->
   <script>

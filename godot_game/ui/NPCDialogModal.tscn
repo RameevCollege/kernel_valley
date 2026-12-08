@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/NPCDialogModal.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/kernel_theme.tres" id="2"]
+
+[node name="NPCDialogModal" type="Window"]
+title = "Чат с сотрудником"
+size = Vector2i(720, 520)
+visible = false
+exclusive = true
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NPCNameLabel" type="Label" parent="VBoxContainer/Header"]
+layout_mode = 2
+text = "НПС"
+theme_override_font_sizes/font_size = 18
+
+[node name="NPCRoleLabel" type="Label" parent="VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+
+[node name="ConnectionStatus" type="Label" parent="VBoxContainer/Header"]
+layout_mode = 2
+text = "🔴 Офлайн"
+
+[node name="CloseButton" type="Button" parent="VBoxContainer/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(40, 36)
+text = "✕"
+
+[node name="ChatContainer" type="ScrollContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ChatVBox" type="VBoxContainer" parent="VBoxContainer/ChatContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="InputArea" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MessageInput" type="LineEdit" parent="VBoxContainer/InputArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Введите сообщение..."
+
+[node name="SendButton" type="Button" parent="VBoxContainer/InputArea"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 38)
+text = "Отправить"
+
+[node name="SettingsButton" type="Button" parent="VBoxContainer/InputArea"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 38)
+text = "⚙ LLM"
