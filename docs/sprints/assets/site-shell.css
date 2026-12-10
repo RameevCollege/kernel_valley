@@ -662,7 +662,7 @@ html[data-theme="dark"] .kv-pager-label {
 }
 
 /* Responsive adjustments */
-@media (max-width: 960px) {
+@media (max-width: 1220px) {
   .kv-nav {
     display: none;
   }
@@ -713,4 +713,14 @@ html[data-theme="dark"] .kv-pager-label {
   .kv-nav-link {
     transition: none;
   }
+}
+
+@media (max-width: 460px) {
+  .kv-brand { flex-shrink: 1; }
+  .kv-brand-title { white-space: normal; }
+  .kv-logo { flex-shrink: 0; }
+  .kv-utils { flex-shrink: 0; }
+}
+@media (max-width: 365px) {
+  .kv-brand-meta { display: none; }
 }
