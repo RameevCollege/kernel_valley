@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    image: kv-sprint6-web:1
+    ports: ["127.0.0.1:18086:80"]
+    networks: [studio]
+    volumes: ["state:/data"]
+  api:
+    image: caddy:2-alpine
+    command: ["caddy", "file-server", "--root", "/catalog", "--listen", ":8000"]
+    volumes: ["./catalog:/catalog:ro"]
+    networks: [studio]
+networks:
+  studio: {}
+volumes:
+  state: {}

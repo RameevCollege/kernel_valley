@@ -101,7 +101,7 @@
       subtitle: "Godot MCP, экономия токенов через Repomix и творческая неделя",
       date: "01.12.2026",
       href: "sprint5.html",
-      status: "active",
+      status: "completed",
       keywords: "godot 4 mcp repomix токены repomixignore gitignore todo goal английский chat on steroids дз ветки merge",
       sections: [
         { href: "#results", label: "Итоги" },
@@ -110,6 +110,26 @@
         { href: "#prompts", label: "Промпты и CLI" },
         { href: "#tools", label: "Инструменты" },
         { href: "#creative", label: "Творческое ДЗ" }
+      ]
+    },
+    {
+      id: "sprint6",
+      short: "Спринт 6",
+      code: "06",
+      title: "Звук и графика для Godot, Docker и Caddy",
+      subtitle: "От генерации ассетов до запуска сервиса в контейнерах",
+      date: "Декабрь 2026",
+      href: "sprint6.html",
+      status: "active",
+      keywords: "звук stable audio open diffusion pony yiffymix flux lora пиксели спрайты ии агент godot docker compose контейнеры сети caddy nginx",
+      sections: [
+        { href: "#audio", label: "Звук" },
+        { href: "#sd", label: "Stable Diffusion" },
+        { href: "#flux", label: "FLUX и пиксели" },
+        { href: "#agent", label: "Агент и Godot" },
+        { href: "#docker", label: "Docker" },
+        { href: "#caddy", label: "Caddy и nginx" },
+        { href: "#practice", label: "Практика" }
       ]
     }
   ];
@@ -315,7 +335,7 @@
             : '<a class="kv-pager-card is-next" href="index.html">' +
                 '<span class="kv-pager-label">Вы на актуальном спринте</span>' +
                 '<span class="kv-pager-title">Вернуться в хаб студии →</span>' +
-                '<span class="kv-pager-sub">Все 5 спринтов, статус ДЗ и база знаний</span>' +
+                '<span class="kv-pager-sub">Все ' + (SPRINTS.length - 1) + ' спринтов, статус ДЗ и база знаний</span>' +
               "</a>") +
         "</div>";
     }
@@ -367,7 +387,7 @@
         '<div class="kv-modal-results" id="kv-search-results"></div>' +
         '<div class="kv-modal-foot">' +
           '<span>↑↓ навигация · Enter открыть</span>' +
-          '<span>Kernel Valley · 5 спринтов</span>' +
+          '<span>Kernel Valley · ' + (SPRINTS.length - 1) + ' спринтов</span>' +
         "</div>" +
       "</div>";
     document.body.appendChild(modalBackdrop);

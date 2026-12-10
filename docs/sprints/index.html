@@ -458,11 +458,11 @@
         <p class="hero-desc">
           Единый учебный портал инди-студии Цифрового колледжа им. Башира Рамеева.
           Здесь собраны все спринты с общей навигацией и быстрым поиском (<kbd>Ctrl+K</kbd>):
-          от концепта и первых прототипов до переезда на Godot 4, MCP и экономии токенов через Repomix.
+          от концепта и первых прототипов до генерации ассетов для Godot 4 и запуска сервисов в Docker.
         </p>
         <div class="hero-actions">
-          <a href="sprint5.html" class="btn btn-primary">Открыть актуальный Спринт 5 →</a>
-          <a href="#sprints-list" class="btn btn-ghost">Дорожная карта (5)</a>
+          <a href="sprint6.html" class="btn btn-primary">Открыть актуальный Спринт 6 →</a>
+          <a href="#sprints-list" class="btn btn-ghost">Дорожная карта (6)</a>
         </div>
       </div>
 
@@ -470,12 +470,12 @@
         <div class="status-kicker">Статус студии · Декабрь 2026</div>
         <div class="kpi-grid">
           <div class="kpi">
-            <div class="kpi-val">5</div>
+            <div class="kpi-val">6</div>
             <div class="kpi-lbl">Спринтов в архиве и работе</div>
           </div>
           <div class="kpi">
-            <div class="kpi-val is-lime" id="hub-s5-progress">0/6</div>
-            <div class="kpi-lbl">Твой прогресс в Спринте 5</div>
+            <div class="kpi-val is-lime" id="hub-s6-progress">0/6</div>
+            <div class="kpi-lbl">Твой прогресс в Спринте 6</div>
           </div>
           <div class="kpi">
             <div class="kpi-val is-green">Godot 4</div>
@@ -497,7 +497,7 @@
           <h2>Все спринты инди-студии</h2>
         </div>
         <div class="filter-pills" role="group" aria-label="Фильтр спринтов">
-          <button type="button" class="filter-btn is-active" data-filter="all">Все (5)</button>
+          <button type="button" class="filter-btn is-active" data-filter="all">Все (6)</button>
           <button type="button" class="filter-btn" data-filter="active">Актуальный</button>
           <button type="button" class="filter-btn" data-filter="completed">Пройденные</button>
         </div>
@@ -505,11 +505,27 @@
 
       <div class="sprints-grid">
 
-        <!-- SPRINT 5 (FEATURED ACTIVE) -->
-        <a href="sprint5.html" class="sprint-card is-featured" data-status="active">
+        <a href="sprint6.html" class="sprint-card is-featured" data-status="active">
           <div>
             <div class="card-top">
               <span class="pill pill-active">● Активный спринт</span>
+              <span class="sprint-date">Спринт 06 · Декабрь 2026</span>
+            </div>
+            <h3>Звук и графика для Godot, Docker и Caddy</h3>
+            <p>Как озвучить терминал, подготовить спрайты по прототипу и раздать файлы игры через веб-сервер. Практикум по плану встречи.</p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span>Звуковые дорожки Stable Audio, конструктор промптов и просмотр пикселей</li>
+              <li><span class="feature-dot"></span>Проверка партии ассетов и выгрузка задания для ИИ-агента</li>
+              <li><span class="feature-dot"></span>Видео, симулятор сети и готовый пример Docker Compose</li>
+            </ul>
+          </div>
+          <div class="card-foot"><span>Открыть Спринт 6 →</span><span class="card-progress" id="card-s6-badge">Практика · 0 из 6</span></div>
+        </a>
+
+        <a href="sprint5.html" class="sprint-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-done">✓ Завершён</span>
               <span class="sprint-date">Спринт 05 · 01.12.2026</span>
             </div>
             <h3>Переезд на Godot 4, MCP и экономия токенов через Repomix</h3>
@@ -620,7 +636,7 @@
           <span class="eyebrow">Архитектура репозитория · с 01.12.2026</span>
           <h2>Как устроен проект Kernel Valley сейчас</h2>
         </div>
-        <a href="sprint5.html#homework" style="font-weight: 700; font-size: 13.5px;">Актуальное ДЗ →</a>
+        <a href="sprint6.html#practice" style="font-weight: 700; font-size: 13.5px;">Практика спринта →</a>
       </div>
 
       <div class="grid-3">
@@ -692,10 +708,12 @@
       var s5Done = readProgress("kernel-valley-sprint5-homework-v1", 6);
       var s4Done = readProgress("kernel-valley-sprint4-homework-v1", 7);
 
-      var hubS5 = document.getElementById("hub-s5-progress");
+      var s6Done = readProgress("kernel-valley-sprint6-practice-v1", 6);
+      document.getElementById("card-s6-badge").textContent = "Практика · " + s6Done + " из 6";
+      var hubS6 = document.getElementById("hub-s6-progress");
       var cardS5 = document.getElementById("card-s5-badge");
       var cardS4 = document.getElementById("card-s4-badge");
-      if (hubS5) hubS5.textContent = s5Done + "/6";
+      if (hubS6) hubS6.textContent = s6Done + "/6";
       if (cardS5) cardS5.textContent = "ДЗ: " + s5Done + " из 6";
       if (cardS4) cardS4.textContent = "ДЗ: " + s4Done + " из 7";
 
