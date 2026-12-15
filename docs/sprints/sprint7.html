@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Спринт 07 · Фабрика AI-ассетов: Stable Audio Open и YiffyMix (SDXL) | Kernel Valley</title>
+  <link rel="stylesheet" href="assets/site-shell.css">
+  <link rel="stylesheet" href="assets/sprint7/sprint7.css">
+</head>
+<body data-kv-page="sprint7">
+<div id="kv-header-mount"></div>
+
+<main id="kv-main" class="kv-container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <div class="hero-badges">
+        <span class="tag">Спринт 07 · 15.12.2026</span>
+        <span class="tag-glass">Stable Audio Open 1.0</span>
+        <span class="tag-glass">SDXL · YiffyMix v52 / v62</span>
+        <span class="tag-glass">RTX 5060 Ti &amp; Colab</span>
+      </div>
+      <h1>Фабрика AI-ассетов:<br>звук и графика для Godot 4</h1>
+      <p>Полный разбор того, как на занятии мы сгенерировали 21 игровой FX-звук, 9 портретов, 3 экрана Key Art и 6 прозрачных чиби-спрайтов, проверили их в реальном Godot 4.7 и как повторить весь пайплайн у себя на ПК или в Google Colab.</p>
+      <div class="hero-actions">
+        <a class="action" href="#theory">Теория и железо ↓</a>
+        <a class="action-ghost" href="#reproduce">Повторить в Google Colab</a>
+        <a class="action-ghost" href="#prompts">Готовые промпты</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img src="assets/sprint7/img/title_cover.webp" alt="Key Art Kernel Valley, сгенерированный моделью YiffyMix v62-NoobXL">
+      <div class="hero-kpi">
+        <div><strong>21</strong><span>FX WAV (44.1 кГц)</span></div>
+        <div><strong>24+6</strong><span>SDXL-ассетов</span></div>
+        <div><strong>100%</strong><span>QC &amp; Godot 4.7</span></div>
+      </div>
+    </div>
+  </header>
+
+  <p class="lead-note">
+    <strong>Если вы пропустили занятие:</strong> на этой странице собрано всё — от устройства видеокарты и математики диффузии до готовых скриптов, промптов и пошаговой инструкции для бесплатного <strong>Google Colab (Tesla T4, 15 ГБ VRAM)</strong>. Все аудио- и графические примеры ниже — настоящие файлы из коммита <code>a314e13</code> проекта <code>kernel_valley</code>.
+  </p>
+
+  <!-- SECTION 01: HARDWARE & ARBITER -->
+  <section id="theory">
+    <h2>01. Железо, VRAM и зачем нужен GPU-арбитр</h2>
+    <p>Генеративные нейросети (аудио, графика, LLM) — это миллиарды операций матричного умножения (<code>A × B</code>). У обычного процессора (CPU) 8–16 быстрых ядер, а у видеокарты (GPU) — тысячи специализированных ядер (CUDA Cores и <strong>Tensor Cores</strong>), которые перемножают матрицы параллельно с пропускной способностью памяти в сотни ГБ/с.</p>
+
+    <div class="pair">
+      <div class="card">
+        <h4>Почему всё упирается в VRAM и FP16</h4>
+        <p>Веса модели должны целиком помещаться в видеопамять (VRAM), иначе генерация замедлится в 20–50 раз. Один параметр в <code>float32</code> занимает 4 байта, а в <code>float16</code> (FP16) — 2 байта.</p>
+        <ul>
+          <li><strong>Stable Audio Open 1.0</strong> (~1.2B параметров DiT + T5 + VAE): в FP16 занимает ~5–6 ГБ VRAM.</li>
+          <li><strong>SDXL / YiffyMix</strong> (~2.6B UNet + 2×CLIP + VAE): в FP16 занимает ~7–9 ГБ VRAM на 1024×1024.</li>
+          <li><strong>Gemma 4 26B (Q4)</strong> на нашем сервере: занимает ~14.6 ГБ VRAM из 16 ГБ.</li>
+        </ul>
+      </div>
+      <div class="card-blue">
+        <h4>Как устроен наш сервер колледжа</h4>
+        <ul>
+          <li><strong>GPU 0 — NVIDIA RTX 5060 Ti (16 ГБ VRAM, архитектура Blackwell, CUDA 12.8+):</strong> основная карта для тяжёлых моделей и генерации.</li>
+          <li><strong>GPU 1 — NVIDIA RTX 3070 (8 ГБ VRAM):</strong> выделена под лёгкую модель <code>gemma4-e4b-mtp</code> (5.2 ГБ VRAM), чтобы продакшен-сервисы не останавливались.</li>
+          <li><strong>Проблема:</strong> на GPU 0 постоянно крутится <code>llama-server</code> (14.6 ГБ). Если просто запустить поверх него Stable Audio или SDXL — получим <code>CUDA Out of Memory</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-dark">
+      <h3>Как работает GPU-арбитр (<code>gpu5060-ctl</code>)</h3>
+      <p>Вместо того чтобы вручную «убивать» чужие сервисы, мы запускаем генерацию через утилиту <code>gpu5060-ctl run --project kernel-valley --profile pedobraz-sdxl --mode exclusive -- ...</code>:</p>
+      <ol class="flow">
+        <li><b>1. Пауза LLM</b>Арбитр переводит GPU 0 в <code>phase=EXCLUSIVE</code>, включает <code>eco_overlay.json</code> (трафик уходит на RTX 3070) и выгружает <code>llama-server</code> с 5060 Ti.</li>
+        <li><b>2. Чистая VRAM</b>Освобождается ~15.6 ГБ видеопамяти. Задача запускается в изолированном cgroup с <code>CUDA_VISIBLE_DEVICES=0</code>.</li>
+        <li><b>3. Пакетная работа</b>Скрипт один раз загружает веса в GPU и генерирует сразу весь батч (21 звук или 24 картинки), не тратя время на повторные загрузки.</li>
+        <li><b>4. Автовосстановление</b>После выхода скрипта арбитр снимает eco-overlay, поднимает <code>llama-server</code> обратно и возвращает <code>PEDOBRAZ_READY</code>.</li>
+      </ol>
+    </div>
+
+    <h3>На чём можно повторить студенту?</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Среда</th>
+            <th>GPU и VRAM</th>
+            <th>Stable Audio Open 1.0</th>
+            <th>SDXL / YiffyMix (1024×1024)</th>
+            <th>Комментарий</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Сервер колледжа</strong></td>
+            <td>RTX 5060 Ti · 16 ГБ</td>
+            <td>~12 с / звук (70 шагов)</td>
+            <td>~5.2 с (v52) / ~6.6 с (v62)</td>
+            <td>PyTorch 2.10 + CUDA 12.8, запуск через <code>gpu5060-ctl</code></td>
+          </tr>
+          <tr>
+            <td><strong>Google Colab (Free)</strong></td>
+            <td>NVIDIA Tesla T4 · 15 ГБ</td>
+            <td>~25–35 с / звук</td>
+            <td>~18–28 с / картинка</td>
+            <td>Идеально, если нет своей видеокарты. Включайте <code>Runtime → T4 GPU</code></td>
+          </tr>
+          <tr>
+            <td><strong>Домашний ПК (NVIDIA)</strong></td>
+            <td>RTX 3060 / 4060 / 5060 · 8–16 ГБ</td>
+            <td>~15–30 с / звук</td>
+            <td>~8–25 с / картинка</td>
+            <td>На 8 ГБ добавляйте <code>pipe.enable_model_cpu_offload()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Ноутбук без NVIDIA</strong></td>
+            <td>CPU / встроенная графика</td>
+            <td>Очень медленно (5+ мин)</td>
+            <td>Очень медленно (10+ мин)</td>
+            <td>Лучше использовать бесплатный Google Colab</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 02: DIFFUSION THEORY -->
+  <section id="diffusion">
+    <h2>02. Теория: как работают диффузия, Stable Audio и YiffyMix</h2>
+    <p>И генератор звуков <strong>Stable Audio Open 1.0</strong>, и генератор изображений <strong>Stable Diffusion XL (SDXL)</strong> построены на одной идее — <strong>латентной диффузии (Latent Diffusion)</strong>. Вместо того чтобы сразу угадывать миллионы пикселей или отсчётов звука, модель начинает с чистого гауссова шума и за <em>N</em> шагов «вычищает» из него объект, подходящий под текстовый запрос.</p>
+
+    <ol class="flow">
+      <li><b>Text Encoder</b>Переводит английский промпт в векторы смысла: <code>T5-base</code> в Stable Audio, двойной <code>CLIP ViT-L + OpenCLIP bigG</code> в SDXL.</li>
+      <li><b>Latent Space</b>Работа идёт не с сырыми пикселями/волнами, а со сжатым представлением (латентом) — это ускоряет вычисления в десятки раз.</li>
+      <li><b>Denoiser + Scheduler</b>Нейросеть (<code>DiT</code> в аудио, <code>UNet</code> в SDXL) предсказывает шум на каждом шаге, а планировщик (<code>DDPMScheduler</code> / <code>torchsde</code>) делает шаг назад к чистому сигналу.</li>
+      <li><b>VAE Decoder</b>Автокодировщик разворачивает готовый латент обратно в картинку 1024×1024 RGB или стерео-WAV 44.1 кГц.</li>
+    </ol>
+
+    <h3>Ключевые параметры, которыми вы управляете</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Параметр</th>
+            <th>Что делает</th>
+            <th>Рекомендуемые значения</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>seed</code></td>
+            <td>Начальное зерно генератора случайного шума. Один и тот же <code>seed</code> + одинаковый промпт = воспроизводимый результат.</td>
+            <td>Любое целое число (например, <code>101</code>, <code>501</code>). Меняйте при ретрае.</td>
+          </tr>
+          <tr>
+            <td><code>num_inference_steps</code></td>
+            <td>Число шагов удаления шума. Слишком мало — «мыло», слишком много — трата времени или пережатые артефакты.</td>
+            <td>Stable Audio: <code>70–100</code> · YiffyMix v52: <code>12</code> · YiffyMix v62: <code>16</code></td>
+          </tr>
+          <tr>
+            <td><code>guidance_scale</code> (CFG)</td>
+            <td>Сила следования промпту (Classifier-Free Guidance). Высокий CFG делает картинку жёсткой и «пережжённой».</td>
+            <td>Stable Audio: <code>7.0</code> · YiffyMix v52 &amp; v62: <code>3.5–4.0</code></td>
+          </tr>
+          <tr>
+            <td><code>negative_prompt</code></td>
+            <td>Список того, от чего модель должна «отталкиваться» на каждом шаге.</td>
+            <td>Для SFX: <code>speech, vocals, music loop, clipping</code>.<br>Для спрайтов: <code>dark background, scenery, bust, text</code>.</td>
+          </tr>
+          <tr>
+            <td><code>clip_skip</code></td>
+            <td>Какой слой текстового кодировщика брать. <strong>Важная ловушка:</strong> совет «<code>clip_skip=2</code>» из Automatic1111 в библиотеке <code>diffusers</code> уже соответствует значению по умолчанию (<code>0</code> / не указывать).</td>
+            <td>В <code>diffusers</code> оставляйте по умолчанию, не форсируйте двойной пропуск слоёв.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Зачем мы использовали две модели YiffyMix из проекта PedObraz?</h3>
+    <div class="pair">
+      <div class="card">
+        <h4>YiffyMix v52-XL (Lightning)</h4>
+        <p><code>yiffymix_v52XL.safetensors</code> — дистиллированный SDXL-Lightning чекпойнт (Compassmix XL + Boltning).</p>
+        <ul>
+          <li><strong>Плюсы:</strong> очень быстрая (12 шагов, ~5.2 с на 5060 Ti), даёт чистый контрастный cel-shading и яркие силуэты.</li>
+          <li><strong>Где победила:</strong> полноростовые <strong>чиби-спрайты</strong> на белом фоне, роботы, дроны и враги-насекомые.</li>
+          <li><strong>Настройки:</strong> <code>DDPMScheduler</code>, <code>steps=12</code>, <code>cfg=4.0</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>YiffyMix v62-NoobXL</h4>
+        <p><code>yiffymix_v62Noobxl.safetensors</code> — модель на базе NoobAI-XL (не Lightning), понимает и e621-теги, и естественный английский.</p>
+        <ul>
+          <li><strong>Плюсы:</strong> богатый свет, атмосфера, сложные фоны и выразительные эмоции персонажей.</li>
+          <li><strong>Где победила:</strong> <strong>портреты NPC и героя</strong> для диалогов (1024×1024), босс-хакер и <strong>экраны Key Art</strong> (1216×832).</li>
+          <li><strong>Настройки:</strong> <code>DDPMScheduler</code>, <code>steps=16</code>, <code>cfg=4.0</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03: AUDIO PIPELINE -->
+  <section id="audio">
+    <h2>03. Как мы сгенерировали 21 FX-звук и отсеяли брак</h2>
+    <p>В <code>godot_game/autoload/AudioManager.gd</code> объявлено ровно <strong>21 звуковое событие</strong> (<code>enum SfxType</code>: от <code>PLANT</code> и <code>HARVEST</code> до <code>TERMINAL_SUCCESS</code>, <code>ALARM</code> и <code>DRONE_COMPILE</code>). Вместо ручной генерации по одному файлу мы собрали манифест <code>tools/stable-audio/sfx_manifest.json</code> и прогнали весь пакет за один лиз видеокарты.</p>
+
+    <h3>Почему нельзя просто сохранить выход нейросети? (Автоматический QC)</h3>
+    <p>Stable Audio Open 1.0 иногда генерирует длинную тишину в хвосте, щелчок в конце, либо вообще «игольчатый» одиночный пик вместо полноценного звука. Поэтому в <code>generate_fx.py</code> встроен конвейер постобработки и акустической проверки:</p>
+    <ol>
+      <li><strong>Автообрезка тишины (<code>trim_silence</code>):</strong> находим начало и конец сигнала выше <code>-42 дБ</code> от пика, оставляем 5 мс до атаки и 40 мс после, добавляем плавный 20 мс <code>fade-out</code> против щелчков.</li>
+      <li><strong>Нормализация громкости:</strong> подтягиваем пик каждого WAV до <code>-1 dBFS</code> (коэффициент <code>0.891</code>), чтобы звуки не клиппировали и звучали ровно по уровню.</li>
+      <li><strong>Проверка качества (<code>analyze_audio</code>):</strong> отбраковываем дубли, если длительность <code>&lt; 0.12 с</code>, активная фаза <code>&lt; 25 мс</code> или <strong>Crest Factor</strong> (отношение пика к RMS) <code>&gt; 15.0</code> (признак пустого щелчка вместо звука).</li>
+      <li><strong>Реальный кейс с занятия:</strong> после первого прогона 16 из 21 звуков прошли проверку, а 5 (<code>build</code>, <code>enemy_hit</code>, <code>error</code>, <code>footstep</code>, <code>menu_close</code>) оказались слишком короткими (например, <code>enemy_hit</code> длился 64 мс с crest 30.2). Мы ужесточили проверку, уточнили промпты и перегенерировали эту пятёрку — итог <strong>21/21 GOOD</strong>.</li>
+    </ol>
+
+    <h3>Послушайте реальные звуки из игры</h3>
+    <p>Ниже — 6 файлов напрямую из <code>godot_game/assets/sfx/</code> вместе с их реальными акустическими метриками и промптами:</p>
+
+    <div class="sfx-grid">
+      <div class="sfx-card">
+        <div class="sfx-head"><strong>SHOOT · shoot.wav</strong><span class="sfx-meta">0.46 s · crest 5.1</span></div>
+        <audio controls preload="metadata" src="assets/sprint7/sfx/shoot.wav"></audio>
+        <p class="sfx-prompt">punchy sci-fi cybernetic plasma laser pistol shot sound effect, crisp transient, clean studio</p>
+      </div>
+      <div class="sfx-card">
+        <div class="sfx-head"><strong>TERMINAL_SUCCESS · terminal_success.wav</strong><span class="sfx-meta">0.98 s · crest 10.9</span></div>
+        <audio controls preload="metadata" src="assets/sprint7/sfx/terminal_success.wav"></audio>
+        <p class="sfx-prompt">sci-fi computer terminal access granted positive harmonic triad beep sound effect, clean</p>
+      </div>
+      <div class="sfx-card">
+        <div class="sfx-head"><strong>ALARM · alarm.wav</strong><span class="sfx-meta">1.08 s · crest 3.2</span></div>
+        <audio controls preload="metadata" src="assets/sprint7/sfx/alarm.wav"></audio>
+        <p class="sfx-prompt">urgent sci-fi facility security klaxon siren alert two-tone pulse sound effect, clean</p>
+      </div>
+      <div class="sfx-card">
+        <div class="sfx-head"><strong>ENEMY_DEATH · enemy_death.wav</strong><span class="sfx-meta">0.80 s · crest 5.2</span></div>
+        <audio controls preload="metadata" src="assets/sprint7/sfx/enemy_death.wav"></audio>
+        <p class="sfx-prompt">cybernetic bug explosion and digital power-down glitch burst sound effect, punchy sci-fi</p>
+      </div>
+      <div class="sfx-card">
+        <div class="sfx-head"><strong>LEVEL_UP · level_up.wav</strong><span class="sfx-meta">1.30 s · crest 7.2</span></div>
+        <audio controls preload="metadata" src="assets/sprint7/sfx/level_up.wav"></audio>
+        <p class="sfx-prompt">bright futuristic RPG upgrade fanfare synth arpeggio chime sound effect, clean studio</p>
+      </div>
+      <div class="sfx-card">
+        <div class="sfx-head"><strong>HARVEST · harvest.wav</strong><span class="sfx-meta">0.35 s · crest 4.7</span></div>
+        <audio controls preload="metadata" src="assets/sprint7/sfx/harvest.wav"></audio>
+        <p class="sfx-prompt">crisp organic plant pluck followed by bright retro arcade pickup chime sound effect, clean studio</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 04: GRAPHICS & SPRITE SCALE LESSON -->
+  <section id="graphics">
+    <h2>04. Графика: портреты, Key Art и главный урок про масштаб спрайтов</h2>
+    <p>Сначала мы провели инвентаризацию <code>godot_game/assets/</code>: тайлы зданий, грядок и предметов (32×32) уже были, но не хватало портретов NPC (для <code>NPCDialogModal</code>), спрайтов героя/дрона/врагов и экранов главного меню/победы/поражения. Мы прогнали 12 сцен через <strong>обе</strong> модели YiffyMix (24 изображения за 2 минуты).</p>
+
+    <h3>Портреты для диалогов и бестиария (1024×1024)</h3>
+    <div class="grid-3">
+      <figure class="gallery-card">
+        <img src="assets/sprint7/img/portrait_player_android.webp" alt="ИБ-андроид">
+        <figcaption class="gallery-cap"><strong>player_android · YiffyMix v62</strong><span>Главный герой — кибер-лис ИБ-андроид</span></figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/sprint7/img/portrait_npc_junior.webp" alt="Ленивый Джун">
+        <figcaption class="gallery-cap"><strong>npc_junior · YiffyMix v62</strong><span>«Ленивый Джун» — диалог в мастерской</span></figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/sprint7/img/portrait_npc_secops.webp" alt="Параноидальный Безопасник">
+        <figcaption class="gallery-cap"><strong>npc_secops · YiffyMix v62</strong><span>«Параноидальный Безопасник»</span></figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/sprint7/img/portrait_npc_sysadmin.webp" alt="Выгоревший Сисадмин">
+        <figcaption class="gallery-cap"><strong>npc_sysadmin · YiffyMix v62</strong><span>«Выгоревший Сисадмин»</span></figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/sprint7/img/portrait_bug_thief.webp" alt="Баг-вор">
+        <figcaption class="gallery-cap"><strong>bug_thief · YiffyMix v52</strong><span>Баг-вор с украденной кибер-кукурузой</span></figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/sprint7/img/portrait_hacker_boss.webp" alt="Босс-хакер">
+        <figcaption class="gallery-cap"><strong>hacker_boss · YiffyMix v62</strong><span>Финальный босс-хакер</span></figcaption>
+      </figure>
+    </div>
+
+    <h3>Ключевые экраны (Key Art, 1216×832, YiffyMix v62)</h3>
+    <div class="grid-3">
+      <figure class="gallery-card is-wide">
+        <img src="assets/sprint7/img/title_cover.webp" alt="Заставка Kernel Valley">
+        <figcaption class="gallery-cap"><strong>title_cover.png</strong><span>Главное меню и обложка игры</span></figcaption>
+      </figure>
+      <figure class="gallery-card is-wide">
+        <img src="assets/sprint7/img/victory_art.webp" alt="Экран победы">
+        <figcaption class="gallery-cap"><strong>victory_art.png</strong><span>Экран победы после починки терминалов</span></figcaption>
+      </figure>
+      <figure class="gallery-card is-wide">
+        <img src="assets/sprint7/img/defeat_art.webp" alt="Экран поражения">
+        <figcaption class="gallery-cap"><strong>defeat_art.png</strong><span>Экран поражения при прорыве багов</span></figcaption>
+      </figure>
+    </div>
+
+    <h3>Главный практический урок: почему портрет нельзя сжать в спрайт</h3>
+    <p>Когда мы подключили уменьшенные портреты к <code>Player.gd</code> и <code>EnemyBase.gd</code> и запустили игру в Godot 4.7 (под <code>xvfb-run</code>), сразу стало видно две ошибки: <strong>тёмный квадратный фон</strong> и <strong>нечитаемый поясной ракурс</strong> на клетке 32×32. Решение — разделить ассеты: портреты оставить для UI-окон, а для карты сгенерировать отдельные <strong>полноростовые чиби-спрайты на чистом белом фоне</strong> и автоматически вырезать фон в альфа-канал (алгоритм BFS flood-fill от краёв изображения).</p>
+
+    <div class="ba-box">
+      <div class="ba-controls">
+        <button type="button" class="ba-btn is-active" data-ba="after">ПОСЛЕ: прозрачный чиби-спрайт (64×64)</button>
+        <button type="button" class="ba-btn" data-ba="before">ДО: сжатый портрет на тёмном фоне</button>
+      </div>
+      <div class="ba-frame">
+        <img id="ba-img" src="assets/sprint7/img/godot_after.webp" alt="Скриншот Godot 4.7 после исправления: чиби-спрайт с прозрачным фоном">
+      </div>
+      <p id="ba-caption" class="ba-caption">ПОСЛЕ: полноростовой чиби-спрайт сгенерирован на белом фоне, фон удалён flood-fill алгоритмом в альфа-канал — силуэт героя чётко читается на сетке.</p>
+    </div>
+
+    <h4>Итоговые игровые спрайты 64×64 с прозрачностью (шахматная подложка = альфа-канал)</h4>
+    <div class="grid-6">
+      <div class="sprite-card"><div class="checker"><img src="assets/sprint7/sprites/player_android.png" alt="player_android"></div><span>player_android</span></div>
+      <div class="sprite-card"><div class="checker"><img src="assets/sprint7/sprites/helper_drone.png" alt="helper_drone"></div><span>helper_drone</span></div>
+      <div class="sprite-card"><div class="checker"><img src="assets/sprint7/sprites/bug_thief.png" alt="bug_thief"></div><span>bug_thief</span></div>
+      <div class="sprite-card"><div class="checker"><img src="assets/sprint7/sprites/ddos_bot.png" alt="ddos_bot"></div><span>ddos_bot</span></div>
+      <div class="sprite-card"><div class="checker"><img src="assets/sprint7/sprites/trojan_golem.png" alt="trojan_golem"></div><span>trojan_golem</span></div>
+      <div class="sprite-card"><div class="checker"><img src="assets/sprint7/sprites/hacker_boss.png" alt="hacker_boss"></div><span>hacker_boss</span></div>
+    </div>
+  </section>
+
+  <!-- SECTION 05: REPRODUCE IN COLAB OR LOCAL PC -->
+  <section id="reproduce">
+    <h2>05. Повторите сами: Google Colab или свой компьютер</h2>
+    <p>Весь пайплайн написан на чистом Python + <code>diffusers</code> и не требует ComfyUI или Automatic1111. Выберите вашу среду ниже — код можно копировать пошагово в ячейки ноутбука или запускать как Python-скрипт.</p>
+
+    <div class="tabs" data-tab-group="env" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="colab" role="tab" aria-selected="true">Google Colab (бесплатный T4 GPU)</button>
+      <button type="button" class="tab-btn" data-tab="local" role="tab" aria-selected="false">Локальный ПК (NVIDIA GPU)</button>
+    </div>
+
+    <!-- COLAB PANEL -->
+    <div class="tab-panel is-active" data-tab-panel="env" data-tab-id="colab">
+      <div class="card-blue">
+        <strong>Подготовка в Google Colab (2 минуты):</strong>
+        <ol>
+          <li>Откройте <a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a> → <strong>Новый блокнот</strong>.</li>
+          <li>В меню сверху выберите <strong>Среда выполнения → Сменить среду выполнения → T4 GPU</strong> (15 ГБ VRAM бесплатно).</li>
+          <li>Для <code>Stable Audio Open 1.0</code> создайте бесплатный аккаунт на <a href="https://huggingface.co/stabilityai/stable-audio-open-1.0" target="_blank" rel="noopener">HuggingFace</a>, примите лицензию на странице модели и выпустите Read-токен (<code>Settings → Access Tokens</code>).</li>
+        </ol>
+      </div>
+
+      <div class="code-head">
+        <h4>Ячейка 1 · Установка библиотек и вход в HuggingFace</h4>
+        <button type="button" class="copy-btn" data-copy="colab-1">Скопировать</button>
+      </div>
+      <pre id="colab-1">!pip install -q diffusers transformers accelerate safetensors torchsde soundfile pillow
+
+from huggingface_hub import login
+login()  # вставьте ваш токен hf_... (нужен только для Stable Audio Open)</pre>
+
+      <div class="code-head">
+        <h4>Ячейка 2 · Генерация игрового FX-звука + автообрезка тишины и нормализация</h4>
+        <button type="button" class="copy-btn" data-copy="colab-2">Скопировать</button>
+      </div>
+      <pre id="colab-2">import numpy as np, soundfile as sf, torch
+from diffusers import StableAudioPipeline
+from IPython.display import Audio, display
+
+pipe = StableAudioPipeline.from_pretrained(
+    "stabilityai/stable-audio-open-1.0",
+    torch_dtype=torch.float16,
+).to("cuda")
+
+prompt = "punchy sci-fi cybernetic plasma laser pistol shot sound effect, crisp transient, clean studio"
+negative = "low quality, distortion, clipping, speech, vocals, music loop"
+
+gen = torch.Generator("cuda").manual_seed(103)
+audio = pipe(
+    prompt, negative_prompt=negative,
+    num_inference_steps=70, audio_end_in_s=1.5,
+    guidance_scale=7.0, generator=gen,
+).audios[0].T.float().cpu().numpy()
+
+# Обрезка тишины (-42 dB) + плавный fade-out 20 мс + нормализация до -1 dBFS
+sr = pipe.vae.sampling_rate
+mono = np.max(np.abs(audio), axis=1)
+active = np.where(mono > mono.max() * 10**(-42/20))[0]
+if len(active):
+    audio = audio[max(0, active[0] - int(0.005*sr)) : min(len(audio), active[-1] + int(0.04*sr))].copy()
+fade = min(int(0.02*sr), len(audio)//4)
+audio[-fade:] *= np.linspace(1.0, 0.0, fade)[:, None]
+audio = audio * (0.891 / max(np.max(np.abs(audio)), 1e-6))
+
+sf.write("shoot.wav", audio, sr, subtype="PCM_16")
+display(Audio("shoot.wav"))</pre>
+
+      <div class="code-head">
+        <h4>Ячейка 3 · Генерация прозрачного чиби-спрайта 64×64 в SDXL (или YiffyMix)</h4>
+        <button type="button" class="copy-btn" data-copy="colab-3">Скопировать</button>
+      </div>
+      <pre id="colab-3">from collections import deque
+import gc, numpy as np, torch
+from PIL import Image
+from diffusers import StableDiffusionXLPipeline, DDPMScheduler
+
+# Освобождаем VRAM после Stable Audio
+gc.collect(); torch.cuda.empty_cache()
+
+# В Colab можно использовать открытый SDXL (или загрузить .safetensors YiffyMix через from_single_file)
+sd = StableDiffusionXLPipeline.from_pretrained(
+    "stabilityai/stable-diffusion-xl-base-1.0",
+    torch_dtype=torch.float16, variant="fp16", use_safetensors=True,
+).to("cuda")
+sd.scheduler = DDPMScheduler.from_config(sd.scheduler.config)
+
+img = sd(
+    prompt="furry, chibi anthro cybernetic fox android hero, full body, standing centered, bright cyan and dark teal armor, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background",
+    negative_prompt="dark background, scenery, bust, portrait, text, watermark, realistic",
+    width=1024, height=1024, num_inference_steps=20, guidance_scale=5.0,
+    generator=torch.Generator("cuda").manual_seed(701),
+).images[0]
+
+# Удаление белого фона от краёв (BFS flood-fill) + обрезка + ресайз 64x64
+arr = np.asarray(img.convert("RGBA"), dtype=np.uint8).copy()
+h, w, _ = arr.shape
+rgb = arr[:, :, :3].astype(np.int16)
+bg = (rgb[:,:,0] > 225) & (rgb[:,:,1] > 225) & (rgb[:,:,2] > 225) & (rgb.max(2) - rgb.min(2) < 28)
+vis = np.zeros((h, w), dtype=bool)
+q = deque([(0, x) for x in range(w) if bg[0, x]] + [(h-1, x) for x in range(w) if bg[h-1, x]] +
+          [(y, 0) for y in range(h) if bg[y, 0]] + [(y, w-1) for y in range(h) if bg[y, w-1]])
+for y, x in q: vis[y, x] = True
+while q:
+    cy, cx = q.popleft()
+    for ny, nx in ((cy-1,cx),(cy+1,cx),(cy,cx-1),(cy,cx+1)):
+        if 0 <= ny < h and 0 <= nx < w and not vis[ny, nx] and bg[ny, nx]:
+            vis[ny, nx] = True; q.append((ny, nx))
+arr[vis, 3] = 0
+ys, xs = np.where(arr[:, :, 3] > 0)
+crop = Image.fromarray(arr[ys.min():ys.max()+1, xs.min():xs.max()+1], "RGBA")
+side = int(max(crop.size) * 1.12)
+sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+sq.paste(crop, ((side - crop.width)//2, (side - crop.height)//2))
+sq.resize((64, 64), Image.Resampling.LANCZOS).save("player_android.png")
+display(sq.resize((128, 128), Image.Resampling.NEAREST))</pre>
+    </div>
+
+    <!-- LOCAL PC PANEL -->
+    <div class="tab-panel" data-tab-panel="env" data-tab-id="local">
+      <div class="card-blue">
+        <strong>Запуск на своём ПК с NVIDIA GPU (8–16 ГБ VRAM):</strong>
+        <p>Все готовые скрипты и JSON-манифесты уже лежат в нашем репозитории в папках <code>tools/stable-audio/</code> и <code>tools/yiffymix/</code>.</p>
+      </div>
+
+      <div class="code-head">
+        <h4>Шаг 1 · Создание виртуального окружения и установка PyTorch + Diffusers</h4>
+        <button type="button" class="copy-btn" data-copy="local-1">Скопировать</button>
+      </div>
+      <pre id="local-1">python -m venv .venv
+# Linux / macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+pip install diffusers transformers accelerate safetensors torchsde soundfile pillow
+huggingface-cli login</pre>
+
+      <div class="code-head">
+        <h4>Шаг 2 · Запуск наших готовых пакетных скриптов из репозитория</h4>
+        <button type="button" class="copy-btn" data-copy="local-2">Скопировать</button>
+      </div>
+      <pre id="local-2"># Генерация одного FX-звука:
+python tools/stable-audio/generate_fx.py \
+  --prompt "retro sci-fi terminal confirmation chime, two ascending notes, clean studio" \
+  --duration 1.5 --steps 70 --out my_fx.wav
+
+# Пакетная генерация всех 21 звуков игры по манифесту:
+python tools/stable-audio/generate_fx.py --batch tools/stable-audio/sfx_manifest.json
+
+# Пакетная генерация чиби-спрайтов (укажите пути к вашим .safetensors в generate_art.py):
+python tools/yiffymix/generate_art.py --manifest tools/yiffymix/sprite_manifest.json --models v52</pre>
+      <p><small>Совет для карт с 8 ГБ VRAM (RTX 3060/3070/4060): замените <code>.to("cuda:0")</code> на <code>pipe.enable_model_cpu_offload()</code> — модель будет автоматически перекачивать слои между RAM и VRAM без ошибки Out of Memory.</small></p>
+    </div>
+  </section>
+
+  <!-- SECTION 06: READY PROMPTS -->
+  <section id="prompts">
+    <h2>06. Библиотека готовых промптов (копируй и запускай)</h2>
+    <p>Проверенные промпты, которые дали 100% годный результат на занятии. Выберите нужную категорию:</p>
+
+    <div class="tabs" data-tab-group="prompts" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="p-sfx" role="tab" aria-selected="true">Звуки (Stable Audio)</button>
+      <button type="button" class="tab-btn" data-tab="p-port" role="tab" aria-selected="false">Портреты и Key Art (v62)</button>
+      <button type="button" class="tab-btn" data-tab="p-spr" role="tab" aria-selected="false">Чиби-спрайты (v52)</button>
+    </div>
+
+    <!-- SFX PROMPTS -->
+    <div class="tab-panel is-active" data-tab-panel="prompts" data-tab-id="p-sfx">
+      <div class="prompt-card">
+        <div class="code-head"><h4>Выстрел / Плазма (SHOOT)</h4><button type="button" class="copy-btn" data-copy="pr-shoot">Копировать</button></div>
+        <pre id="pr-shoot">punchy sci-fi cybernetic plasma laser pistol shot sound effect, crisp transient, clean studio</pre>
+        <p class="prompt-meta">duration: 1.2s · steps: 70 · cfg: 7.0 · seed: 103</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Попадание по багу (ENEMY_HIT)</h4><button type="button" class="copy-btn" data-copy="pr-ehit">Копировать</button></div>
+        <pre id="pr-ehit">punchy sci-fi laser impact on metallic cybernetic armor with brief electric spark zapping sound effect, clean studio</pre>
+        <p class="prompt-meta">duration: 1.4s · steps: 80 · cfg: 7.0 · seed: 205</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Постройка конвейера / фабрики (BUILD)</h4><button type="button" class="copy-btn" data-copy="pr-build">Копировать</button></div>
+        <pre id="pr-build">heavy metallic industrial machine construction thud followed by pneumatic hiss and lock click sound effect, clean studio foley</pre>
+        <p class="prompt-meta">duration: 1.6s · steps: 80 · cfg: 7.0 · seed: 207</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Успешный ремонт терминала (TERMINAL_SUCCESS)</h4><button type="button" class="copy-btn" data-copy="pr-term">Копировать</button></div>
+        <pre id="pr-term">sci-fi computer terminal access granted positive harmonic triad beep sound effect, clean</pre>
+        <p class="prompt-meta">duration: 1.8s · steps: 70 · cfg: 7.0 · seed: 111</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Универсальный Negative Prompt для всех SFX</h4><button type="button" class="copy-btn" data-copy="pr-sfx-neg">Копировать</button></div>
+        <pre id="pr-sfx-neg">low quality, distortion, clipping, speech, vocals, singing, music loop, background noise, static hiss, muffled</pre>
+      </div>
+    </div>
+
+    <!-- PORTRAIT & KEY ART PROMPTS -->
+    <div class="tab-panel" data-tab-panel="prompts" data-tab-id="p-port">
+      <div class="prompt-card">
+        <div class="code-head"><h4>Главный герой — ИБ-андроид (1024×1024, v62)</h4><button type="button" class="copy-btn" data-copy="pr-hero">Копировать</button></div>
+        <pre id="pr-hero">furry, anthro cybernetic fox security android hero, sleek dark slate and neon teal armor, glowing cyan visor, holding glowing energy tool, portrait, cyberpunk pixel-inspired RPG character art, crisp clean lighting, dark background</pre>
+        <p class="prompt-meta">DDPMScheduler · steps: 16 · cfg: 4.0 · seed: 501</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>NPC «Ленивый Джун» (1024×1024, v62)</h4><button type="button" class="copy-btn" data-copy="pr-jun">Копировать</button></div>
+        <pre id="pr-jun">furry, sleepy anthro red panda programmer in oversized dark hoodie holding coffee mug, tired eyes, glowing green code monitors behind, RPG dialogue portrait, vibrant digital illustration</pre>
+        <p class="prompt-meta">DDPMScheduler · steps: 16 · cfg: 4.0 · seed: 502</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Обложка / Главное меню (1216×832, v62)</h4><button type="button" class="copy-btn" data-copy="pr-cover">Копировать</button></div>
+        <pre id="pr-cover">furry, anthro cybernetic fox farmer standing in a glowing cyberpunk valley farm, neon-lit cornfield, conveyor belts, industrial patch factory, glowing terminal, dramatic twilight sky, rich RPG key art illustration</pre>
+        <p class="prompt-meta">DDPMScheduler · steps: 16 · cfg: 4.0 · seed: 510</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Базовый Negative Prompt для портретов и Key Art</h4><button type="button" class="copy-btn" data-copy="pr-art-neg">Копировать</button></div>
+        <pre id="pr-art-neg">lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, nsfw, nude, explicit</pre>
+      </div>
+    </div>
+
+    <!-- CHIBI SPRITE PROMPTS -->
+    <div class="tab-panel" data-tab-panel="prompts" data-tab-id="p-spr">
+      <div class="prompt-card">
+        <div class="code-head"><h4>Чиби-спрайт героя для карты (1024×1024 → 64×64 RGBA, v52)</h4><button type="button" class="copy-btn" data-copy="pr-sp-hero">Копировать</button></div>
+        <pre id="pr-sp-hero">furry, chibi anthro cybernetic fox android hero, full body, standing centered, bright cyan and dark teal armor, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor</pre>
+        <p class="prompt-meta">DDPMScheduler · steps: 12 · cfg: 4.0 · seed: 701 · далее BFS flood-fill удаление белого фона</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Чиби-спрайт Бага-вора (1024×1024 → 64×64 RGBA, v52)</h4><button type="button" class="copy-btn" data-copy="pr-sp-bug">Копировать</button></div>
+        <pre id="pr-sp-bug">no human, chibi cybernetic red and black beetle bug monster, full body, centered, glowing red eyes, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor</pre>
+        <p class="prompt-meta">DDPMScheduler · steps: 12 · cfg: 4.0 · seed: 703</p>
+      </div>
+      <div class="prompt-card">
+        <div class="code-head"><h4>Negative Prompt для чиби-спрайтов (обязателен для чистого альфа-канала!)</h4><button type="button" class="copy-btn" data-copy="pr-sp-neg">Копировать</button></div>
+        <pre id="pr-sp-neg">dark background, black background, scenery, landscape, bust, portrait, cropped, multiple views, text, watermark, nsfw, realistic, complex shading</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 07: CHECKLIST -->
+  <section id="practice">
+    <h2>07. Самостоятельный практикум и чек-лист</h2>
+    <p>Прогресс сохраняется в браузере и отображается на главной странице хаба спринтов.</p>
+    <div id="s7-checklist" class="checklist">
+      <label><input type="checkbox"><span><strong>Шаг 1.</strong> Разобрался в теории: понимаю, зачем нужны VRAM, FP16, Latent Space, CFG, Seed и почему нельзя запускать SDXL поверх занятой LLM без арбитра.</span></label>
+      <label><input type="checkbox"><span><strong>Шаг 2.</strong> Запустил Google Colab (T4 GPU) или локальное окружение с <code>diffusers</code> и получил токен HuggingFace для <code>stable-audio-open-1.0</code>.</span></label>
+      <label><input type="checkbox"><span><strong>Шаг 3.</strong> Сгенерировал минимум 1 игровой FX-звук, обрезал тишину, нормализовал до -1 dBFS и проверил на слух (без щелчков и пустоты).</span></label>
+      <label><input type="checkbox"><span><strong>Шаг 4.</strong> Сгенерировал 1 портрет персонажа (1024×1024) для диалогового окна, зафиксировав <code>seed</code> и настройки сэмплера.</span></label>
+      <label><input type="checkbox"><span><strong>Шаг 5.</strong> Сгенерировал 1 полноростовой чиби-спрайт на белом фоне, вырезал фон в альфа-канал (RGBA) и уменьшил до 64×64.</span></label>
+      <label><input type="checkbox"><span><strong>Шаг 6.</strong> Импортировал новые ассеты в <code>godot_game/assets/</code>, запустил проект в Godot 4 и убедился, что спрайт и звук работают без квадратных рамок и артефактов.</span></label>
+    </div>
+    <div class="progress-row">
+      <progress id="s7-progress" value="0" max="6"></progress>
+      <span id="s7-count">0 / 6 готово</span>
+    </div>
+  </section>
+
+</main>
+
+<div id="kv-footer-mount"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/site-shell.js"></script>
+<script src="assets/sprint7/sprint7.js"></script>
+</body>
+</html>

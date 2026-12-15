@@ -120,7 +120,7 @@
       subtitle: "От генерации ассетов до запуска сервиса в контейнерах",
       date: "Декабрь 2026",
       href: "sprint6.html",
-      status: "active",
+      status: "completed",
       keywords: "звук stable audio open diffusion pony yiffymix flux lora пиксели спрайты ии агент godot docker compose контейнеры сети caddy nginx",
       sections: [
         { href: "#audio", label: "Звук" },
@@ -130,6 +130,26 @@
         { href: "#docker", label: "Docker" },
         { href: "#caddy", label: "Caddy и nginx" },
         { href: "#practice", label: "Практика" }
+      ]
+    },
+    {
+      id: "sprint7",
+      short: "Спринт 7",
+      code: "07",
+      title: "Фабрика AI-ассетов: Stable Audio и YiffyMix",
+      subtitle: "Теория диффузии, RTX 5060 Ti, GPU-арбитр, 21 FX, чиби-спрайты и Google Colab",
+      date: "15.12.2026",
+      href: "sprint7.html",
+      status: "active",
+      keywords: "stable audio open 1.0 yiffymix v52 v62 sdxl rtx 5060 ti vram gpu арбитр google colab t4 промпты чиби спрайты портреты wav qc diffusers",
+      sections: [
+        { href: "#theory", label: "Железо и арбитр" },
+        { href: "#diffusion", label: "Теория диффузии" },
+        { href: "#audio", label: "21 FX-звук" },
+        { href: "#graphics", label: "Портреты и спрайты" },
+        { href: "#reproduce", label: "Colab и ПК" },
+        { href: "#prompts", label: "Промпты" },
+        { href: "#practice", label: "Практикум" }
       ]
     }
   ];

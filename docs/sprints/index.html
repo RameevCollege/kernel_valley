@@ -461,8 +461,8 @@
           от концепта и первых прототипов до генерации ассетов для Godot 4 и запуска сервисов в Docker.
         </p>
         <div class="hero-actions">
-          <a href="sprint6.html" class="btn btn-primary">Открыть актуальный Спринт 6 →</a>
-          <a href="#sprints-list" class="btn btn-ghost">Дорожная карта (6)</a>
+          <a href="sprint7.html" class="btn btn-primary">Открыть актуальный Спринт 7 →</a>
+          <a href="#sprints-list" class="btn btn-ghost">Дорожная карта (7)</a>
         </div>
       </div>
 
@@ -470,12 +470,12 @@
         <div class="status-kicker">Статус студии · Декабрь 2026</div>
         <div class="kpi-grid">
           <div class="kpi">
-            <div class="kpi-val">6</div>
+            <div class="kpi-val">7</div>
             <div class="kpi-lbl">Спринтов в архиве и работе</div>
           </div>
           <div class="kpi">
-            <div class="kpi-val is-lime" id="hub-s6-progress">0/6</div>
-            <div class="kpi-lbl">Твой прогресс в Спринте 6</div>
+            <div class="kpi-val is-lime" id="hub-s7-progress">0/6</div>
+            <div class="kpi-lbl">Твой прогресс в Спринте 7</div>
           </div>
           <div class="kpi">
             <div class="kpi-val is-green">Godot 4</div>
@@ -497,7 +497,7 @@
           <h2>Все спринты инди-студии</h2>
         </div>
         <div class="filter-pills" role="group" aria-label="Фильтр спринтов">
-          <button type="button" class="filter-btn is-active" data-filter="all">Все (6)</button>
+          <button type="button" class="filter-btn is-active" data-filter="all">Все (7)</button>
           <button type="button" class="filter-btn" data-filter="active">Актуальный</button>
           <button type="button" class="filter-btn" data-filter="completed">Пройденные</button>
         </div>
@@ -505,10 +505,30 @@
 
       <div class="sprints-grid">
 
-        <a href="sprint6.html" class="sprint-card is-featured" data-status="active">
+        <a href="sprint7.html" class="sprint-card is-featured" data-status="active">
           <div>
             <div class="card-top">
               <span class="pill pill-active">● Активный спринт</span>
+              <span class="sprint-date">Спринт 07 · 15.12.2026</span>
+            </div>
+            <h3>Фабрика AI-ассетов: Stable Audio Open и YiffyMix (SDXL)</h3>
+            <p>Подробный разбор генерации 21 FX-звука, 9 портретов, 3 Key Art и 6 прозрачных чиби-спрайтов на RTX 5060 Ti с теорией диффузии, примерами, готовыми промптами и воспроизведением в Google Colab.</p>
+            <ul class="feature-list">
+              <li><span class="feature-dot"></span>Теория: GPU/VRAM, FP16, GPU-арбитр, Latent Diffusion, YiffyMix v52 vs v62</li>
+              <li><span class="feature-dot"></span>Реальные WAV-примеры с QC, галерея портретов и разбор ДО/ПОСЛЕ в Godot 4.7</li>
+              <li><span class="feature-dot"></span>Готовые ячейки Python для бесплатного Google Colab (T4) и библиотека промптов</li>
+            </ul>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta" id="card-s7-badge">Практикум · 0 из 6</span>
+            <span class="card-arrow">Открыть спринт →</span>
+          </div>
+        </a>
+
+        <a href="sprint6.html" class="sprint-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <span class="pill pill-done">✓ Пройден</span>
               <span class="sprint-date">Спринт 06 · Декабрь 2026</span>
             </div>
             <h3>Звук и графика для Godot, Docker и Caddy</h3>
@@ -708,12 +728,15 @@
       var s5Done = readProgress("kernel-valley-sprint5-homework-v1", 6);
       var s4Done = readProgress("kernel-valley-sprint4-homework-v1", 7);
 
+      var s7Done = readProgress("kv-sprint7-checklist", 6);
       var s6Done = readProgress("kernel-valley-sprint6-practice-v1", 6);
+      var cardS7 = document.getElementById("card-s7-badge");
+      var hubS7 = document.getElementById("hub-s7-progress");
+      if (cardS7) cardS7.textContent = "Практикум · " + s7Done + " из 6";
+      if (hubS7) hubS7.textContent = s7Done + "/6";
       document.getElementById("card-s6-badge").textContent = "Практика · " + s6Done + " из 6";
-      var hubS6 = document.getElementById("hub-s6-progress");
       var cardS5 = document.getElementById("card-s5-badge");
       var cardS4 = document.getElementById("card-s4-badge");
-      if (hubS6) hubS6.textContent = s6Done + "/6";
       if (cardS5) cardS5.textContent = "ДЗ: " + s5Done + " из 6";
       if (cardS4) cardS4.textContent = "ДЗ: " + s4Done + " из 7";
 
