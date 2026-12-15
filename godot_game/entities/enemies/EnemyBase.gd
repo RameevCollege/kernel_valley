@@ -40,6 +40,7 @@ var wander_timer: float = 0.0
 var body_color: Color = Color("ca5c78")
 var is_boss: bool = false
 var size: float = 18.0
+var _sprite: Sprite2D = null
 
 ## Rewards
 var xp_reward: int = 5
@@ -301,22 +302,35 @@ func _update_visual() -> void:
 			collision_shape.shape.radius = size / 2
 		elif collision_shape.shape is RectangleShape2D:
 			collision_shape.shape.size = Vector2(size, size)
+	var sprite_path := "res://assets/sprites/entities/%s.png" % enemy_id
+	if enemy_id != "" and ResourceLoader.exists(sprite_path):
+		var tex: Texture2D = load(sprite_path)
+		if tex != null:
+			if _sprite == null:
+				_sprite = Sprite2D.new()
+				_sprite.name = "Sprite2D"
+				add_child(_sprite)
+			_sprite.texture = tex
+			var target_px = maxf(size, 28.0)
+			var ts = maxf(1.0, float(tex.get_width()))
+			_sprite.scale = Vector2(target_px / ts, target_px / ts)
 	queue_redraw()
 
 func _draw() -> void:
 	var radius = size * 0.5
-	# Body
-	draw_circle(Vector2.ZERO, radius, body_color)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color("07313c"), 1.5)
-	# Eyes
-	var eye_offset_x = radius * 0.35
-	var eye_offset_y = -radius * 0.2
-	var eye_r = maxf(1.5, radius * 0.15)
-	draw_circle(Vector2(-eye_offset_x, eye_offset_y), eye_r, Color("07313c"))
-	draw_circle(Vector2(eye_offset_x, eye_offset_y), eye_r, Color("07313c"))
-	# Boss core highlight
-	if is_boss:
-		draw_arc(Vector2.ZERO, radius * 0.55, 0.0, TAU, 16, Color("f8f5a2"), 1.5)
+	if _sprite == null:
+		# Body
+		draw_circle(Vector2.ZERO, radius, body_color)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color("07313c"), 1.5)
+		# Eyes
+		var eye_offset_x = radius * 0.35
+		var eye_offset_y = -radius * 0.2
+		var eye_r = maxf(1.5, radius * 0.15)
+		draw_circle(Vector2(-eye_offset_x, eye_offset_y), eye_r, Color("07313c"))
+		draw_circle(Vector2(eye_offset_x, eye_offset_y), eye_r, Color("07313c"))
+		# Boss core highlight
+		if is_boss:
+			draw_arc(Vector2.ZERO, radius * 0.55, 0.0, TAU, 16, Color("f8f5a2"), 1.5)
 	# Shield ring
 	if shield_active and shield_hp > 0:
 		draw_arc(Vector2.ZERO, radius + 3.0, 0.0, TAU, 24, Color("64e9f4"), 2.0)

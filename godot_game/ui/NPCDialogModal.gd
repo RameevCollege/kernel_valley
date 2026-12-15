@@ -8,6 +8,7 @@ var current_npc_name: String = ""
 var current_npc_role: String = ""
 var llm_client: Node
 
+@onready var npc_portrait: TextureRect = $VBoxContainer/Header/NPCPortrait
 @onready var npc_name_label: Label = $VBoxContainer/Header/NPCNameLabel
 @onready var npc_role_label: Label = $VBoxContainer/Header/NPCRoleLabel
 @onready var connection_status: Label = $VBoxContainer/Header/ConnectionStatus
@@ -68,6 +69,12 @@ func _open_dialog(npc_id: String) -> void:
 	
 	npc_name_label.text = current_npc_name
 	npc_role_label.text = current_npc_role
+	var portrait_path = "res://assets/portraits/npc_%s.png" % npc_id
+	if npc_portrait != null and ResourceLoader.exists(portrait_path):
+		npc_portrait.texture = load(portrait_path)
+		npc_portrait.visible = true
+	elif npc_portrait != null:
+		npc_portrait.visible = false
 	connection_status.text = "🟡 Проверка..."
 	connection_status.add_theme_color_override("font_color", Color("e0a852"))
 	

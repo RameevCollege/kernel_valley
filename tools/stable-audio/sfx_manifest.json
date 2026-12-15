@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "name": "PLANT",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/plant.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 101,
+      "prompt": "single soft soil dig and seed drop sound effect, subtle futuristic electronic chime, clean foley"
+    },
+    {
+      "name": "HARVEST",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/harvest.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 102,
+      "prompt": "crisp organic plant pluck followed by bright retro arcade pickup chime sound effect, clean studio"
+    },
+    {
+      "name": "SHOOT",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/shoot.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 103,
+      "prompt": "punchy sci-fi cybernetic plasma laser pistol shot sound effect, crisp transient, clean studio"
+    },
+    {
+      "name": "HIT",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/hit.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 104,
+      "prompt": "robotic android shield damage impact with brief electric glitch spark sound effect, clean studio"
+    },
+    {
+      "name": "ENEMY_HIT",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/enemy_hit.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 105,
+      "prompt": "metallic insectoid cyber bug carapace hit crunch and spark sound effect, clean foley"
+    },
+    {
+      "name": "ENEMY_DEATH",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/enemy_death.wav",
+      "duration": 1.8,
+      "steps": 70,
+      "seed": 106,
+      "prompt": "cybernetic bug explosion and digital power-down glitch burst sound effect, punchy sci-fi"
+    },
+    {
+      "name": "BUILD",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/build.wav",
+      "duration": 1.5,
+      "steps": 70,
+      "seed": 107,
+      "prompt": "industrial mechanical machine placement clank with pneumatic lock sound effect, clean foley"
+    },
+    {
+      "name": "DEMOLISH",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/demolish.wav",
+      "duration": 1.5,
+      "steps": 70,
+      "seed": 108,
+      "prompt": "metal machinery dismantle crash and heavy wrench clatter sound effect, clean studio"
+    },
+    {
+      "name": "BUY",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/buy.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 109,
+      "prompt": "futuristic digital cash register credit transfer chime and coin clink sound effect, crisp"
+    },
+    {
+      "name": "SELL",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/sell.wav",
+      "duration": 1.2,
+      "steps": 70,
+      "seed": 110,
+      "prompt": "ascending electronic credit counter chime and positive coin deposit sound effect, clean"
+    },
+    {
+      "name": "TERMINAL_SUCCESS",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/terminal_success.wav",
+      "duration": 1.8,
+      "steps": 70,
+      "seed": 111,
+      "prompt": "sci-fi computer terminal access granted positive harmonic triad beep sound effect, clean"
+    },
+    {
+      "name": "TERMINAL_FAIL",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/terminal_fail.wav",
+      "duration": 1.5,
+      "steps": 70,
+      "seed": 112,
+      "prompt": "low-pitched computer terminal access denied double buzzer error sound effect, clean"
+    },
+    {
+      "name": "ALARM",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/alarm.wav",
+      "duration": 2.2,
+      "steps": 70,
+      "seed": 113,
+      "prompt": "urgent sci-fi facility security klaxon siren alert two-tone pulse sound effect, clean"
+    },
+    {
+      "name": "PULSE",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/pulse.wav",
+      "duration": 1.8,
+      "steps": 70,
+      "seed": 114,
+      "prompt": "electromagnetic EMP shockwave whoosh and sub-bass energy pulse sound effect, sci-fi"
+    },
+    {
+      "name": "ABILITY",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/ability.wav",
+      "duration": 1.6,
+      "steps": 70,
+      "seed": 115,
+      "prompt": "cybernetic energy power-up activation shimmer and synth whoosh sound effect, clean"
+    },
+    {
+      "name": "LEVEL_UP",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/level_up.wav",
+      "duration": 2.2,
+      "steps": 70,
+      "seed": 116,
+      "prompt": "bright futuristic RPG upgrade fanfare synth arpeggio chime sound effect, clean studio"
+    },
+    {
+      "name": "DRONE_COMPILE",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/drone_compile.wav",
+      "duration": 2.0,
+      "steps": 70,
+      "seed": 117,
+      "prompt": "small flying robot drone servo startup whirr and holographic compile beep sound effect"
+    },
+    {
+      "name": "FOOTSTEP",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/footstep.wav",
+      "duration": 0.8,
+      "steps": 70,
+      "seed": 118,
+      "prompt": "single light robotic footstep tap on dirt and metal floor sound effect, short clean foley"
+    },
+    {
+      "name": "MENU_OPEN",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/menu_open.wav",
+      "duration": 0.9,
+      "steps": 70,
+      "seed": 119,
+      "prompt": "crisp futuristic holographic UI panel open whoosh and soft click sound effect, short"
+    },
+    {
+      "name": "MENU_CLOSE",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/menu_close.wav",
+      "duration": 0.9,
+      "steps": 70,
+      "seed": 120,
+      "prompt": "soft futuristic UI panel close downward blip sound effect, short clean"
+    },
+    {
+      "name": "ERROR",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/error.wav",
+      "duration": 1.0,
+      "steps": 70,
+      "seed": 121,
+      "prompt": "short electronic UI error double thud blip sound effect, clean studio"
+    }
+  ]
+}

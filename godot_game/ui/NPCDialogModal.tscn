@@ -28,6 +28,12 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="NPCPortrait" type="TextureRect" parent="VBoxContainer/Header"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="NPCNameLabel" type="Label" parent="VBoxContainer/Header"]
 layout_mode = 2
 text = "НПС"

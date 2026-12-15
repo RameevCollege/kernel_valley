@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "name": "BUILD",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/build.wav",
+      "duration": 1.6,
+      "steps": 80,
+      "seed": 207,
+      "prompt": "heavy metallic industrial machine construction thud followed by pneumatic hiss and lock click sound effect, clean studio foley"
+    },
+    {
+      "name": "ENEMY_HIT",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/enemy_hit.wav",
+      "duration": 1.4,
+      "steps": 80,
+      "seed": 205,
+      "prompt": "punchy sci-fi laser impact on metallic cybernetic armor with brief electric spark zapping sound effect, clean studio"
+    },
+    {
+      "name": "ERROR",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/error.wav",
+      "duration": 1.2,
+      "steps": 80,
+      "seed": 221,
+      "prompt": "low pitched retro computer error double buzz tone negative UI alert sound effect, clean studio"
+    },
+    {
+      "name": "FOOTSTEP",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/footstep.wav",
+      "duration": 1.0,
+      "steps": 80,
+      "seed": 218,
+      "prompt": "crisp mechanical boot footstep crunch on gravel and metal deck sound effect, clean studio foley"
+    },
+    {
+      "name": "MENU_CLOSE",
+      "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/menu_close.wav",
+      "duration": 1.0,
+      "steps": 80,
+      "seed": 220,
+      "prompt": "smooth sci-fi holographic interface panel close descending synth sweep and soft click sound effect, clean"
+    }
+  ]
+}

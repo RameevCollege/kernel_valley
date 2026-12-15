@@ -1,0 +1,77 @@
+{
+  "out_root": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites",
+  "items": [
+    {
+      "name": "player_android",
+      "width": 1024,
+      "height": 1024,
+      "seed": 701,
+      "prefer": "v52",
+      "remove_bg": true,
+      "sprite_size": 64,
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/player_android.png",
+      "prompt": "furry, chibi anthro cybernetic fox android hero, full body, standing centered, bright cyan and dark teal armor, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor",
+      "negative": "dark background, black background, scenery, landscape, bust, portrait, cropped, multiple views, text, watermark, nsfw, realistic, complex shading"
+    },
+    {
+      "name": "helper_drone",
+      "width": 1024,
+      "height": 1024,
+      "seed": 702,
+      "prefer": "v52",
+      "remove_bg": true,
+      "sprite_size": 64,
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/helper_drone.png",
+      "prompt": "no human, cute chibi hovering green and cyan farm helper drone robot, centered, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor",
+      "negative": "dark background, black background, scenery, text, watermark, nsfw, realistic"
+    },
+    {
+      "name": "bug_thief",
+      "width": 1024,
+      "height": 1024,
+      "seed": 703,
+      "prefer": "v52",
+      "remove_bg": true,
+      "sprite_size": 64,
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/bug_thief.png",
+      "prompt": "no human, chibi cybernetic red and black beetle bug monster, full body, centered, glowing red eyes, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor",
+      "negative": "dark background, black background, scenery, text, watermark, nsfw, realistic"
+    },
+    {
+      "name": "ddos_bot",
+      "width": 1024,
+      "height": 1024,
+      "seed": 704,
+      "prefer": "v52",
+      "remove_bg": true,
+      "sprite_size": 64,
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/ddos_bot.png",
+      "prompt": "no human, chibi red and black spiked DDoS drone orb with glowing crimson eye, centered, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor",
+      "negative": "dark background, black background, scenery, text, watermark, nsfw, realistic"
+    },
+    {
+      "name": "trojan_golem",
+      "width": 1024,
+      "height": 1024,
+      "seed": 705,
+      "prefer": "v52",
+      "remove_bg": true,
+      "sprite_size": 64,
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/trojan_golem.png",
+      "prompt": "no human, chibi chunky mechanical trojan horse golem robot with glowing orange core, full body, centered, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor",
+      "negative": "dark background, black background, scenery, text, watermark, nsfw, realistic"
+    },
+    {
+      "name": "hacker_boss",
+      "width": 1024,
+      "height": 1024,
+      "seed": 706,
+      "prefer": "v52",
+      "remove_bg": true,
+      "sprite_size": 64,
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/hacker_boss.png",
+      "prompt": "furry, chibi anthro black panther cyber hacker boss in neon purple coat, full body, centered, bold dark outline, cel shaded 2D RPG game sprite, simple background, pure white background, no shadow on floor",
+      "negative": "dark background, black background, scenery, bust, portrait, text, watermark, nsfw, realistic"
+    }
+  ]
+}

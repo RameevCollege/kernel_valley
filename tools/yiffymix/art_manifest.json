@@ -1,0 +1,119 @@
+{
+  "out_root": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out",
+  "items": [
+    {
+      "name": "player_android",
+      "width": 1024,
+      "height": 1024,
+      "seed": 501,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/player_android.png",
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/player_android.png",
+      "prompt": "furry, anthro cybernetic fox security android hero, sleek dark slate and neon teal armor, glowing cyan visor, holding glowing energy tool, portrait, cyberpunk pixel-inspired RPG character art, crisp clean lighting, dark background"
+    },
+    {
+      "name": "npc_junior",
+      "width": 1024,
+      "height": 1024,
+      "seed": 502,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/npc_junior.png",
+      "prompt": "furry, sleepy anthro red panda programmer in oversized dark hoodie holding coffee mug, tired eyes, glowing green code monitors behind, RPG dialogue portrait, vibrant digital illustration"
+    },
+    {
+      "name": "npc_secops",
+      "width": 1024,
+      "height": 1024,
+      "seed": 503,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/npc_secops.png",
+      "prompt": "furry, sharp-eyed anthro gray wolf cybersecurity specialist wearing tactical headset and amber HUD visor, serious expression, dark server room with firewall holograms, RPG dialogue portrait"
+    },
+    {
+      "name": "npc_sysadmin",
+      "width": 1024,
+      "height": 1024,
+      "seed": 504,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/npc_sysadmin.png",
+      "prompt": "furry, exhausted anthro raccoon sysadmin in flannel shirt with tangled ethernet cables around neck, holding server wrench, blinking server racks in background, RPG dialogue portrait"
+    },
+    {
+      "name": "helper_drone",
+      "width": 1024,
+      "height": 1024,
+      "seed": 505,
+      "prefer": "v52",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/helper_drone.png",
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/helper_drone.png",
+      "prompt": "no human, cute hovering sci-fi helper farm drone robot with glowing cyan eye screen, small propellers and harvest claw, dark cybernetic background, clean game concept art"
+    },
+    {
+      "name": "bug_thief",
+      "width": 1024,
+      "height": 1024,
+      "seed": 506,
+      "prefer": "v52",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/bug_thief.png",
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/bug_thief.png",
+      "prompt": "no human, menacing cybernetic beetle bug monster with glowing red glitch eyes and metallic mandibles, clutching golden cyber corn, dark neon background, RPG enemy art"
+    },
+    {
+      "name": "ddos_bot",
+      "width": 1024,
+      "height": 1024,
+      "seed": 507,
+      "prefer": "v52",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/ddos_bot.png",
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/ddos_bot.png",
+      "prompt": "no human, fast hovering red and black DDoS swarm drone bot with spiked antennas and glowing crimson laser emitter, dark digital grid background, RPG enemy art"
+    },
+    {
+      "name": "trojan_golem",
+      "width": 1024,
+      "height": 1024,
+      "seed": 508,
+      "prefer": "v52",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/trojan_golem.png",
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/trojan_golem.png",
+      "prompt": "no human, heavy armored mechanical trojan horse golem mech with glowing orange corrupted core and massive shield, dark cyberpunk factory background, RPG enemy boss art"
+    },
+    {
+      "name": "hacker_boss",
+      "width": 1024,
+      "height": 1024,
+      "seed": 509,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/portraits/hacker_boss.png",
+      "sprite_64_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sprites/entities/hacker_boss.png",
+      "prompt": "furry, intimidating anthro black panther cyber hacker boss in neon purple trenchcoat with holographic glitch skulls and cybernetic claws, dark server core background, dramatic RPG boss portrait"
+    },
+    {
+      "name": "title_cover",
+      "width": 1216,
+      "height": 832,
+      "seed": 510,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/ui/art/title_cover.png",
+      "prompt": "furry, anthro cybernetic fox farmer standing in a glowing cyberpunk valley farm, neon-lit cornfield, conveyor belts, industrial patch factory, glowing terminal, dramatic twilight sky, rich RPG key art illustration"
+    },
+    {
+      "name": "victory_art",
+      "width": 1216,
+      "height": 832,
+      "seed": 511,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/ui/art/victory_art.png",
+      "prompt": "furry, happy anthro cybernetic fox hero and small hovering helper drone celebrating beside repaired glowing green security terminals and thriving neon cornfield at sunrise, RPG victory screen illustration"
+    },
+    {
+      "name": "defeat_art",
+      "width": 1216,
+      "height": 832,
+      "seed": 512,
+      "prefer": "v62",
+      "game_out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/ui/art/defeat_art.png",
+      "prompt": "no human, dark overrun server farm valley with red emergency alarm lights, glitching broken computer terminals, swarming cybernetic bugs in the shadows, dramatic RPG defeat screen illustration"
+    }
+  ]
+}

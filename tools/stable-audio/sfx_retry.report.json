@@ -1,0 +1,62 @@
+[
+  {
+    "ok": true,
+    "duration_s": 1.061,
+    "peak_db": -1.0,
+    "rms_db": -24.22,
+    "crest": 14.49,
+    "centroid_hz": 7008.3,
+    "gen_s": 13.13,
+    "seed": 2207,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/build.wav",
+    "name": "BUILD"
+  },
+  {
+    "ok": true,
+    "duration_s": 0.626,
+    "peak_db": -1.0,
+    "rms_db": -17.65,
+    "crest": 6.8,
+    "centroid_hz": 6672.1,
+    "gen_s": 13.12,
+    "seed": 205,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/enemy_hit.wav",
+    "name": "ENEMY_HIT"
+  },
+  {
+    "ok": true,
+    "duration_s": 0.492,
+    "peak_db": -1.0,
+    "rms_db": -13.85,
+    "crest": 4.39,
+    "centroid_hz": 5059.9,
+    "gen_s": 12.86,
+    "seed": 221,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/error.wav",
+    "name": "ERROR"
+  },
+  {
+    "ok": true,
+    "duration_s": 0.308,
+    "peak_db": -1.0,
+    "rms_db": -18.94,
+    "crest": 7.88,
+    "centroid_hz": 2854.5,
+    "gen_s": 12.51,
+    "seed": 218,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/footstep.wav",
+    "name": "FOOTSTEP"
+  },
+  {
+    "ok": true,
+    "duration_s": 1.0,
+    "peak_db": -1.0,
+    "rms_db": -16.07,
+    "crest": 5.67,
+    "centroid_hz": 604.5,
+    "gen_s": 12.85,
+    "seed": 220,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/godot_game/assets/sfx/menu_close.wav",
+    "name": "MENU_CLOSE"
+  }
+]

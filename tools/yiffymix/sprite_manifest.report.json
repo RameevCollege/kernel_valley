@@ -1,0 +1,80 @@
+[
+  {
+    "ok": true,
+    "mean": 224.6,
+    "std": 69.0,
+    "p5": 15.0,
+    "p95": 255.0,
+    "name": "player_android",
+    "model": "v52",
+    "seed": 701,
+    "size": "1024x1024",
+    "gen_s": 11.89,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites/v52/player_android.png"
+  },
+  {
+    "ok": true,
+    "mean": 229.6,
+    "std": 61.1,
+    "p5": 19.0,
+    "p95": 252.0,
+    "name": "helper_drone",
+    "model": "v52",
+    "seed": 702,
+    "size": "1024x1024",
+    "gen_s": 5.27,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites/v52/helper_drone.png"
+  },
+  {
+    "ok": true,
+    "mean": 214.1,
+    "std": 78.4,
+    "p5": 15.0,
+    "p95": 253.0,
+    "name": "bug_thief",
+    "model": "v52",
+    "seed": 703,
+    "size": "1024x1024",
+    "gen_s": 5.26,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites/v52/bug_thief.png"
+  },
+  {
+    "ok": true,
+    "mean": 225.2,
+    "std": 68.8,
+    "p5": 18.0,
+    "p95": 255.0,
+    "name": "ddos_bot",
+    "model": "v52",
+    "seed": 704,
+    "size": "1024x1024",
+    "gen_s": 5.23,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites/v52/ddos_bot.png"
+  },
+  {
+    "ok": true,
+    "mean": 226.4,
+    "std": 68.2,
+    "p5": 13.0,
+    "p95": 255.0,
+    "name": "trojan_golem",
+    "model": "v52",
+    "seed": 705,
+    "size": "1024x1024",
+    "gen_s": 5.24,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites/v52/trojan_golem.png"
+  },
+  {
+    "ok": true,
+    "mean": 214.8,
+    "std": 79.6,
+    "p5": 23.0,
+    "p95": 252.0,
+    "name": "hacker_boss",
+    "model": "v52",
+    "seed": 706,
+    "size": "1024x1024",
+    "gen_s": 5.24,
+    "out": "/srv/storage/docs/RamCollege/lessons/kernel_valley/tools/yiffymix/out_sprites/v52/hacker_boss.png"
+  }
+]

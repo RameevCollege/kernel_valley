@@ -1,0 +1,5 @@
+tools/stable-audio/pydeps/
+tools/stable-audio/samples/
+tools/yiffymix/out/
+tools/yiffymix/out_sprites/
+tools/yiffymix/screenshot_*.png

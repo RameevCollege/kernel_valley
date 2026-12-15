@@ -86,9 +86,22 @@ func _ready() -> void:
 		mat.set_shader_parameter("glitch_strength", 0.0)
 
 func _setup_animations() -> void:
-	# Create procedural animations since we don't have sprite sheets
-	# In production, these would be loaded from SpriteFrames resource
 	var sprite_frames = SpriteFrames.new()
+	var sprite_path := "res://assets/sprites/entities/player_android.png"
+	if ResourceLoader.exists(sprite_path):
+		var tex: Texture2D = load(sprite_path)
+		if tex != null:
+			var ts = maxf(1.0, float(tex.get_width()))
+			animated_sprite.scale = Vector2(32.0 / ts, 32.0 / ts)
+			for dir in ["down", "up", "right", "left"]:
+				for anim_type in ["idle", "walk", "attack"]:
+					var anim_name = "%s_%s" % [anim_type, dir]
+					sprite_frames.add_animation(anim_name)
+					sprite_frames.add_frame(anim_name, tex, 0.15)
+			animated_sprite.sprite_frames = sprite_frames
+			animated_sprite.animation = "idle_down"
+			animated_sprite.play()
+			return
 	
 	# Generate simple colored rectangles for each animation
 	var directions = ["down", "up", "right", "left"]
